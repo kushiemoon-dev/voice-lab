@@ -122,6 +122,16 @@ describe('LaboDrawer', () => {
     expect(drawer.element.inert).toBe(true)
   })
 
+  it('close without a return target focuses the session around the drawer', () => {
+    const session$ = document.createElement('div')
+    session$.tabIndex = -1
+    session$.append(drawer.element)
+    document.body.append(session$)
+    session.setState({ laboOpen: true })
+    closeBtn().click()
+    expect(document.activeElement).toBe(session$)
+  })
+
   it('reopening restores the last chosen view', () => {
     session.setState({ laboOpen: true })
     chip('Harmoniques').click()

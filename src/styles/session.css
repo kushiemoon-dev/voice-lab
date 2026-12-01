@@ -496,6 +496,157 @@
   }
 }
 
+/* Session layout: graph on top, three panels below, one panel and a bar under 760px */
+
+.session {
+  display: grid;
+  grid-template:
+    'stage stage stage' minmax(0, 1fr)
+    'phrase ref takes' 232px
+    / minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 0 20px 18px;
+  height: 100%;
+  min-height: 0;
+}
+
+.session:focus {
+  outline: none;
+}
+
+.session > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.session > .stage {
+  grid-area: stage;
+}
+
+.session > [data-panel-id='phrase'] {
+  grid-area: phrase;
+}
+
+.session > [data-panel-id='ref'] {
+  grid-area: ref;
+}
+
+.session > [data-panel-id='takes'] {
+  grid-area: takes;
+}
+
+.session__bar {
+  display: none;
+}
+
+@media (min-width: 760px) and (max-width: 1023px) {
+  .session {
+    grid-template:
+      'stage stage' minmax(280px, 1fr)
+      'phrase phrase' auto
+      'ref takes' 232px
+      / minmax(0, 1fr) minmax(0, 1fr);
+    height: auto;
+    min-height: 100%;
+  }
+}
+
+@media (max-width: 759px) {
+  .session {
+    grid-template:
+      'stage' minmax(0, 1fr)
+      'panel' 236px
+      'bar' auto
+      / minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 10px 10px;
+  }
+
+  .session > [data-panel-id] {
+    grid-area: panel;
+    display: none;
+    padding: 18px 20px;
+    overflow: auto;
+  }
+
+  .session[data-panel='phrase'] > [data-panel-id='phrase'],
+  .session[data-panel='ref'] > [data-panel-id='ref'],
+  .session[data-panel='takes'] > [data-panel-id='takes'] {
+    display: flex;
+  }
+
+  .takes-panel .takes__rec {
+    display: none;
+  }
+
+  .session__bar {
+    grid-area: bar;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .session__tab {
+    flex: 1;
+    min-height: 44px;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: 400 0.95rem var(--body);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+
+  .session__tab[aria-pressed='true'] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .session__tab:focus-visible {
+    outline: 3px solid var(--tone);
+    outline-offset: 2px;
+  }
+
+  .session__bar .takes-fab {
+    margin-left: 8px;
+  }
+}
+
+.session--enter > .stage,
+.session--enter > [data-panel-id],
+.session--enter > .session__bar {
+  animation: session-rise 0.6s var(--ease) both;
+}
+
+.session--enter > .stage {
+  animation-duration: 0.7s;
+}
+
+.session--enter > [data-panel-id='phrase'] {
+  animation-delay: 80ms;
+}
+
+.session--enter > [data-panel-id='ref'] {
+  animation-delay: 140ms;
+}
+
+.session--enter > [data-panel-id='takes'],
+.session--enter > .session__bar {
+  animation-delay: 200ms;
+}
+
+@keyframes session-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .readout__hz,
   .stage__gate-btn,
@@ -504,12 +655,16 @@
   .takes__rec,
   .takes-fab,
   .takes__dot,
-  .take__btn {
+  .take__btn,
+  .session__tab {
     transition: none;
   }
 
   .phrase--swap,
-  .is-live .takes__dot {
+  .is-live .takes__dot,
+  .session--enter > .stage,
+  .session--enter > [data-panel-id],
+  .session--enter > .session__bar {
     animation: none;
   }
 }

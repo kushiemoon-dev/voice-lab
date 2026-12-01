@@ -256,6 +256,22 @@ describe('TakesPanel', () => {
     expect(text()).toContain('Prise 2 effacée')
   })
 
+  it('deleting the last take on mobile focuses the round record button', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 759px)' }))
+    panel.setMicReady(true)
+    record(1000)
+    byName('Effacer la prise 1')!.click()
+    expect(document.activeElement).toBe(panel.fab)
+    vi.unstubAllGlobals()
+  })
+
+  it('deleting the last take on desktop focuses the panel record button', () => {
+    panel.setMicReady(true)
+    record(1000)
+    byName('Effacer la prise 1')!.click()
+    expect(document.activeElement).toBe(recordBtn)
+  })
+
   it('deleting the playing take stops it', () => {
     panel.setMicReady(true)
     record(1000)

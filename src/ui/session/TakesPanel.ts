@@ -38,6 +38,7 @@ export interface TakesPanelDeps {
 }
 
 const CHRONO_MS = 200
+const MOBILE_QUERY = '(max-width: 759px)'
 const THUMB_W = 90
 const THUMB_H = 26
 
@@ -282,7 +283,12 @@ export class TakesPanel {
     this.live.announce(tf('takes.deleted', { n }))
     this.render()
     const next = [...this.rows.values()].find((r) => r.li === nextLi)
-    ;(next?.play ?? this.recordBtn).focus()
+    ;(next?.play ?? this.recordTarget()).focus()
+  }
+
+  /** Under 760px the panel button is hidden and only the round one in the bar remains. */
+  private recordTarget(): HTMLButtonElement {
+    return window.matchMedia?.(MOBILE_QUERY).matches === true ? this.fab : this.recordBtn
   }
 
   private redrawThumbs(): void {

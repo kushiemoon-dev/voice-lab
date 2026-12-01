@@ -110,7 +110,8 @@ export class LaboDrawer {
       this.closeBtn.focus()
     } else {
       this.unmountView()
-      this.returnFocus?.focus()
+      // Without a target, fall back on the session around the drawer, never on body.
+      ;(this.returnFocus ?? this.element.parentElement)?.focus()
     }
   }
 
