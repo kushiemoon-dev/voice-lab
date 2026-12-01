@@ -20,8 +20,7 @@ export const zoneStatus = (hz: number, refHz: number): ZoneStatus => {
   return 'in'
 }
 
-export const clampRef = (hz: number): number =>
-  clamp(Math.round(hz), REF_MIN_HZ, REF_MAX_HZ)
+export const clampRef = (hz: number): number => clamp(Math.round(hz), REF_MIN_HZ, REF_MAX_HZ)
 
 export const stepRef = (refHz: number, direction: 1 | -1): number =>
   clampRef(refHz + REF_STEP_HZ * direction)

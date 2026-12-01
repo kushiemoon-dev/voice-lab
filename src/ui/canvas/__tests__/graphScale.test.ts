@@ -38,3 +38,15 @@ describe('graph scale constants', () => {
     expect([WINDOW_DESKTOP_S, WINDOW_MOBILE_S, HEAD_RATIO]).toEqual([12, 6, 0.7])
   })
 })
+
+describe('tick lists', () => {
+  it('are read only', () => {
+    const mutate = (): void => {
+      // @ts-expect-error the tick lists are shared and read only
+      TICKS_DESKTOP_HZ.push(1)
+      // @ts-expect-error the tick lists are shared and read only
+      TICKS_MOBILE_HZ.push(1)
+    }
+    expect(mutate).toBeTypeOf('function')
+  })
+})

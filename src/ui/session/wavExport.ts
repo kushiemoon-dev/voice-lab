@@ -11,7 +11,10 @@ export function downloadWav(samples: Float32Array, sampleRate: number, filename:
   a.href = url
   a.download = filename
   document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
+  try {
+    a.click()
+  } finally {
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
+  }
 }

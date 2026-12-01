@@ -87,9 +87,8 @@ export default defineConfig({
         // Canvas 2D API: not available in happy-dom
         'src/ui/canvas/canvasUtils.ts',
         'src/ui/canvas/*Renderer.ts',
-        // UI views & layout: DOM-heavy, integration-tested elsewhere
+        // UI views & components: DOM-heavy, integration-tested elsewhere
         'src/ui/views/**',
-        'src/ui/layout/**',
         'src/ui/components/**',
       ],
       thresholds: {

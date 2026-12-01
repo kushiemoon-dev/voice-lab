@@ -67,4 +67,14 @@ describe('formatClock', () => {
     expect(formatClock(252)).toBe('4:12')
     expect(formatClock(300)).toBe('5:00')
   })
+
+  it('shows 0:00 for a negative or missing time', () => {
+    expect(formatClock(-3)).toBe('0:00')
+    expect(formatClock(Number.NaN)).toBe('0:00')
+  })
+
+  it('shares an empty list nobody can change', () => {
+    expect(Object.isFrozen(emptyTakeList)).toBe(true)
+    expect(Object.isFrozen(emptyTakeList.takes)).toBe(true)
+  })
 })

@@ -41,4 +41,29 @@ describe('downloadWav', () => {
     vi.advanceTimersByTime(REVOKE_DELAY_MS)
     expect(revoke).toHaveBeenCalledWith('blob:voice')
   })
+
+  it('clicks a link that is in the page', () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:voice', revokeObjectURL: vi.fn() })
+    const connected: boolean[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      connected.push(this.isConnected)
+    })
+    downloadWav(new Float32Array([0]), 48000, 'take.wav')
+    expect(connected).toEqual([true])
+  })
+
+  it('removes the link and frees the URL even when the click throws', () => {
+    vi.useFakeTimers()
+    const revoke = vi.fn()
+    Object.assign(URL, { createObjectURL: () => 'blob:voice', revokeObjectURL: revoke })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(() => downloadWav(new Float32Array([0]), 48000, 'take.wav')).toThrow('blocked')
+    expect(document.querySelector('a[download]')).toBeNull()
+    vi.advanceTimersByTime(REVOKE_DELAY_MS)
+    expect(revoke).toHaveBeenCalledWith('blob:voice')
+  })
 })

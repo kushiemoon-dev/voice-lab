@@ -20,7 +20,7 @@ export interface TakeList {
   readonly nextN: number
 }
 
-export const emptyTakeList: TakeList = { takes: [], nextN: 1 }
+export const emptyTakeList: TakeList = Object.freeze({ takes: Object.freeze([]), nextN: 1 })
 
 export const addTake = (list: TakeList, samples: Float32Array, sampleRate: number): TakeList => {
   if (samples.length === 0) return list
@@ -44,17 +44,17 @@ export const usedSeconds = (list: TakeList): number =>
 export const remainingSeconds = (list: TakeList, inProgressS = 0): number =>
   Math.max(0, TOTAL_CAP_S - usedSeconds(list) - inProgressS)
 
-export const canRecord = (list: TakeList): boolean =>
-  remainingSeconds(list) >= MIN_REMAINING_S
+export const canRecord = (list: TakeList): boolean => remainingSeconds(list) >= MIN_REMAINING_S
 
 export const nextTakeMaxSamples = (
   list: TakeList,
   choiceS: TakeDuration,
-  sampleRate: number,
+  sampleRate: number
 ): number => Math.floor(Math.min(choiceS, remainingSeconds(list)) * sampleRate)
 
 export const formatClock = (seconds: number): string => {
-  const total = Math.floor(seconds)
+  // A clock never runs backwards: negative or missing times show 0:00.
+  const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0
   const minutes = Math.floor(total / 60)
   const secs = total % 60
   return `${minutes}:${String(secs).padStart(2, '0')}`
