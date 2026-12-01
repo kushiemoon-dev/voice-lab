@@ -1,0 +1,185 @@
+/* Top bar and intro screen */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.topbar button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.topbar__logo {
+  font: 700 1.3rem var(--display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.topbar__push {
+  margin-left: auto;
+}
+
+.topbar__link {
+  color: var(--muted);
+  font-size: 0.92rem;
+  transition: color 0.2s var(--ease);
+}
+
+.topbar__link:hover {
+  color: var(--ink);
+}
+
+.topbar__link[hidden] {
+  display: none;
+}
+
+.topbar button:focus-visible,
+.intro__go:focus-visible,
+.intro__foot a:focus-visible {
+  outline: 3px solid var(--tone);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.intro {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 28px 9vh 7vw;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.intro[hidden] {
+  display: none;
+}
+
+.intro__curve {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 44vh;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.intro__body,
+.intro__foot {
+  position: relative;
+}
+
+.intro__title {
+  font: 700 clamp(3rem, 8.6vw, 8.4rem) / 0.92 var(--display);
+  letter-spacing: -0.03em;
+  max-width: 12ch;
+  margin: 0;
+}
+
+.intro__lead {
+  max-width: 46ch;
+  font-size: 1.15rem;
+  margin: 26px 0 0;
+  color: var(--muted);
+}
+
+.intro__go {
+  display: block;
+  margin-top: 30px;
+  background: var(--solid);
+  color: var(--solid-ink);
+  font: 700 1.1rem var(--body);
+  padding: 16px 30px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+
+.intro__go:hover:not(:disabled) {
+  transform: scale(1.04);
+}
+
+.intro__go:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.intro__promises {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 30px 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.intro__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 48px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.intro__foot p {
+  margin: 0;
+}
+
+.intro__foot a {
+  color: var(--muted);
+}
+
+.intro__foot a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 759px) {
+  .topbar {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .topbar button {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .intro {
+    padding: 0 20px 6vh;
+  }
+
+  .intro__promises {
+    gap: 10px 20px;
+  }
+
+  .intro__foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar__link,
+  .intro__go {
+    transition: none;
+  }
+
+  .intro__go:hover:not(:disabled) {
+    transform: none;
+  }
+}
