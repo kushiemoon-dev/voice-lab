@@ -942,7 +942,7 @@ export const PHRASES: readonly Phrase[] = [
   {
     id: 1624,
     theme: 'emotions',
-    text: "Je suis stupéfait — c'est bien la dernière chose que j'attendais !",
+    text: "Je suis stupéfait, c'est bien la dernière chose que j'attendais !",
   },
   { id: 1625, theme: 'emotions', text: 'Ce calme après la tempête est presque irréel.' },
   { id: 1626, theme: 'emotions', text: "J'ai tellement hâte que tu voies ce que j'ai préparé." },
