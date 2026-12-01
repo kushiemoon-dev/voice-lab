@@ -258,6 +258,24 @@ describe('SessionView', () => {
     view.suspend()
   })
 
+  it('suspend releases the recorder until a new stream is attached', async () => {
+    const detach = vi.spyOn(recorder, 'detach')
+    const rec = (): HTMLButtonElement => view.element.querySelector('.takes__rec')!
+    const fab = (): HTMLButtonElement => view.element.querySelector('.takes-fab')!
+    recordTake()
+    view.suspend()
+    expect(detach).toHaveBeenCalled()
+    expect(rec().disabled).toBe(true)
+    expect(fab().disabled).toBe(true)
+    expect(text()).toContain('Prise 1')
+    view.resume(false)
+    expect(rec().disabled).toBe(true)
+    expect(fab().disabled).toBe(true)
+    await view.attachStream({} as MediaStream)
+    expect(rec().disabled).toBe(false)
+    expect(fab().disabled).toBe(false)
+  })
+
   it('track ended stops recording and shows no-device error', () => {
     press('r')
     pushRec(new Float32Array(500).fill(0.2))

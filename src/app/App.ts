@@ -77,6 +77,11 @@ export class App {
     this.store.setState({ micStatus: 'granted', micError: null })
     for (const track of stream.getTracks()) track.addEventListener('ended', this.onTrackEnded)
     await this.session.attachStream(stream)
+    if (epoch !== this.micEpoch) {
+      // Left during the attach: the stream is already released, undo the panel side.
+      this.session.suspend()
+      return false
+    }
     return true
   }
 

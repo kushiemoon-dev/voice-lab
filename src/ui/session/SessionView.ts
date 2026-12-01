@@ -163,6 +163,9 @@ export class SessionView {
 
   suspend(): void {
     this.takesPanel.stopAll()
+    // The engine context closes behind the session: Record waits for the next stream.
+    this.takesPanel.setMicReady(false)
+    this.recorder.detach()
     this.refPanel.stopTone()
     this.session.setState({ laboOpen: false })
     document.removeEventListener('keydown', this.onKey)
