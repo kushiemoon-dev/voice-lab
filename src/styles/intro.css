@@ -17,7 +17,8 @@
   cursor: pointer;
 }
 
-.topbar__logo {
+/* Beats `.topbar button { font: inherit }` above. */
+.topbar .topbar__logo {
   font: 700 1.3rem var(--display);
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -65,11 +66,12 @@
   display: none;
 }
 
+/* In flow above the text: the top third at most, and only the room the text leaves. */
 .intro__curve {
-  position: absolute;
-  inset: 0 0 auto 0;
-  width: 100%;
-  height: 44vh;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 33vh;
+  margin: 0 -28px auto -7vw;
   opacity: 0.55;
   pointer-events: none;
 }
@@ -160,6 +162,10 @@
 
   .intro {
     padding: 0 20px 6vh;
+  }
+
+  .intro__curve {
+    margin: 0 -20px auto;
   }
 
   .intro__promises {

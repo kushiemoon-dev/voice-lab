@@ -160,6 +160,8 @@
   flex-direction: column;
   gap: 14px;
   color: var(--ink);
+  /* Backstop: rows grow with their content, so this only scrolls in edge cases. */
+  overflow: auto;
 }
 
 .panel__title {
@@ -219,6 +221,7 @@
 }
 
 .ref-panel__btns .ref-panel__listen:hover {
+  border-color: var(--solid);
   color: var(--solid-ink);
 }
 
@@ -423,7 +426,8 @@
 .takes__list {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  /* Zero basis: the list fills the panel without growing the row as takes pile up. */
+  flex: 1 1 0;
   min-height: 0;
   overflow: auto;
   margin: 0;
@@ -485,6 +489,13 @@
   outline-offset: 2px;
 }
 
+@media (min-width: 760px) {
+  /* Three rows stay in view before the list scrolls. */
+  .takes__list:not(:empty) {
+    min-height: 144px;
+  }
+}
+
 @media (max-width: 759px) {
   .takes__kbd {
     display: none;
@@ -502,7 +513,7 @@
   display: grid;
   grid-template:
     'stage stage stage' minmax(0, 1fr)
-    'phrase ref takes' 232px
+    'phrase ref takes' minmax(232px, auto)
     / minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   padding: 0 20px 18px;
@@ -544,7 +555,7 @@
     grid-template:
       'stage stage' minmax(280px, 1fr)
       'phrase phrase' auto
-      'ref takes' 232px
+      'ref takes' minmax(232px, auto)
       / minmax(0, 1fr) minmax(0, 1fr);
     height: auto;
     min-height: 100%;
@@ -565,8 +576,30 @@
   .session > [data-panel-id] {
     grid-area: panel;
     display: none;
-    padding: 18px 20px;
+    padding: 14px 18px;
+    gap: 8px;
     overflow: auto;
+  }
+
+  /* Tighter phrase panel, so a short sentence fits the 236px row without scrolling. */
+  .session .phrase-panel__text {
+    font-size: 1.25rem;
+  }
+
+  .session .phrase-panel__ctl {
+    row-gap: 0;
+  }
+
+  .session .ref-panel__value {
+    font-size: 2.6rem;
+  }
+
+  .session .ref-panel__btns {
+    gap: 6px;
+  }
+
+  .session .ref-panel__btns button {
+    padding: 7px 12px;
   }
 
   .session[data-panel='phrase'] > [data-panel-id='phrase'],
