@@ -10,7 +10,7 @@ import { MedianSmoother } from '../../audio/pitch/pitchSmoothing'
 import { RingBuffer } from '../../audio/recorder/ringBuffer'
 import { loadCaptureWorklet } from '../../audio/worklet/workletLoader'
 import { playSnapshot } from '../../audio/recorder/playback'
-import { encodeWav } from '../../audio/recorder/wav'
+import { downloadWav } from '../session/wavExport'
 import { createResizeObserver } from '../canvas/canvasUtils'
 import { hzToNoteName } from '../../domain/noteFrequencies'
 import type { AudioEngine } from '../../audio/AudioEngine'
@@ -425,34 +425,8 @@ export class PhrasesView {
     this.listenBtn.textContent = `▶ ${t('record.listen')}`
   }
 
-  private async onExport(): Promise<void> {
-    const wav = encodeWav(this.ringBuffer.snapshot(), this.sampleRate)
-    const blob = new Blob([wav], { type: 'audio/wav' })
-    try {
-      const res = await fetch('/api/stage-wav', { method: 'POST', body: blob })
-      if (res.ok) {
-        const a = document.createElement('a')
-        a.href = '/api/download-wav'
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        return
-      }
-    } catch {
-      /* fallback */
-    }
-    const bytes = new Uint8Array(wav)
-    const CHUNK = 8192
-    const parts: string[] = []
-    for (let i = 0; i < bytes.byteLength; i += CHUNK) {
-      parts.push(String.fromCharCode(...(bytes.subarray(i, i + CHUNK) as unknown as number[])))
-    }
-    const a = document.createElement('a')
-    a.href = 'data:audio/wav;base64,' + btoa(parts.join(''))
-    a.download = t('record.exportFilename')
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
+  private onExport(): void {
+    downloadWav(this.ringBuffer.snapshot(), this.sampleRate, t('record.exportFilename'))
   }
 
   private onClear(): void {

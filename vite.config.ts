@@ -1,49 +1,5 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-
-// Single-user dev server: hold one staged WAV in memory for filename-safe download
-let pendingWav: Buffer | null = null
-
-const wavDownloadPlugin = {
-  name: 'wav-download',
-  configureServer(server: {
-    middlewares: {
-      use: (
-        path: string,
-        fn: (req: IncomingMessage, res: ServerResponse, next: () => void) => void
-      ) => void
-    }
-  }) {
-    server.middlewares.use('/api/stage-wav', (req, res, next) => {
-      if (req.method !== 'POST') {
-        next()
-        return
-      }
-      const chunks: Buffer[] = []
-      req.on('data', (chunk: Buffer) => chunks.push(chunk))
-      req.on('end', () => {
-        pendingWav = Buffer.concat(chunks)
-        res.writeHead(200, { 'Content-Type': 'text/plain' })
-        res.end('ok')
-      })
-    })
-    server.middlewares.use('/api/download-wav', (_req, res, next) => {
-      if (!pendingWav) {
-        next()
-        return
-      }
-      const wav = pendingWav
-      pendingWav = null
-      res.writeHead(200, {
-        'Content-Type': 'audio/wav',
-        'Content-Disposition': 'attachment; filename="voix-enregistrement.wav"',
-        'Content-Length': String(wav.length),
-      })
-      res.end(wav)
-    })
-  },
-}
 
 export default defineConfig({
   base: '/',
@@ -52,7 +8,6 @@ export default defineConfig({
     outDir: 'dist',
   },
   plugins: [
-    wavDownloadPlugin,
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
