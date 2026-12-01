@@ -62,6 +62,8 @@ export default defineConfig({
   ],
   test: {
     environment: 'happy-dom',
+    // Lets tests read stylesheets as text via ?raw (Vitest empties CSS by default)
+    css: { include: [/\.css\?raw$/] },
     include: ['src/**/__tests__/*.test.ts'],
     coverage: {
       provider: 'v8',
