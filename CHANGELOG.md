@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1 (2026-12-01)
+
+### Internal
+- Moved to Node 26 LTS (`.nvmrc`, `engines`, CI and deploy) and to the current `actions/checkout` and `actions/setup-node` releases.
+- Upgraded to Vite 8, vite-plugin-pwa 2 and TypeScript 6.0; TypeScript 7 waits for typescript-eslint support.
+- Bumped eslint, typescript-eslint, prettier and vitest, and resolved a `cross-spawn` advisory in dev dependencies.
+
 ## v0.3.0 (2026-12-01)
 
 ### Features
