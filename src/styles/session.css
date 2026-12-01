@@ -152,9 +152,91 @@
   outline-offset: 2px;
 }
 
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.panel__title {
+  font: 700 0.88rem var(--body);
+  color: var(--muted);
+}
+
+.ref-panel__ref {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.ref-panel__value {
+  font: 700 3.4rem / 1 var(--display);
+  color: var(--tone);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-panel__near {
+  color: var(--muted);
+}
+
+.ref-panel__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ref-panel__btns button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 7px 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: 400 0.92rem var(--body);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.ref-panel__btns button:hover {
+  border-color: var(--tone);
+  color: var(--tone);
+}
+
+.ref-panel__btns .ref-panel__listen {
+  background: var(--solid);
+  border-color: var(--solid);
+  color: var(--solid-ink);
+  font-weight: 700;
+}
+
+.ref-panel__btns .ref-panel__listen:hover {
+  color: var(--solid-ink);
+}
+
+.ref-panel__btns button:focus-visible {
+  outline: 3px solid var(--tone);
+  outline-offset: 2px;
+}
+
+.ref-panel__hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .readout__hz,
-  .stage__gate-btn {
+  .stage__gate-btn,
+  .ref-panel__btns button {
     transition: none;
   }
 }
