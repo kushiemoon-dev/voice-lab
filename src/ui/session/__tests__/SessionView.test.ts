@@ -282,6 +282,19 @@ describe('SessionView', () => {
     expect(counter()).toMatch(/^2 sur/)
   })
 
+  it('a cancelled entrance animation still drops the class', () => {
+    view.suspend()
+    view.resume(true)
+    const panel = view.element.querySelector('[data-panel-id="phrase"]')!
+    panel.dispatchEvent(
+      new AnimationEvent('animationstart', { animationName: 'session-rise', bubbles: true })
+    )
+    panel.dispatchEvent(
+      new AnimationEvent('animationcancel', { animationName: 'session-rise', bubbles: true })
+    )
+    expect(view.element.classList.contains('session--enter')).toBe(false)
+  })
+
   it('entering animates once, then drops the class', () => {
     view.suspend()
     view.resume(true)

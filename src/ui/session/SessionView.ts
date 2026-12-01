@@ -123,6 +123,8 @@ export class SessionView {
     )
     this.element.addEventListener('animationstart', (e) => this.onAnimation(e, 1))
     this.element.addEventListener('animationend', (e) => this.onAnimation(e, -1))
+    // A panel hidden mid rise (mobile tab switch) cancels instead of ending.
+    this.element.addEventListener('animationcancel', (e) => this.onAnimation(e, -1))
 
     this.applyPanel()
     this.session.subscribe(() => this.applyPanel())
