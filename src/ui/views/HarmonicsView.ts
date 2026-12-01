@@ -7,6 +7,7 @@ import type { AudioEngine } from '../../audio/AudioEngine'
 import { createResizeObserver } from '../canvas/canvasUtils'
 import type { Harmonic } from '../../analysis/harmonics'
 import { t } from '../../i18n/strings'
+import { onThemeChange, readCanvasColors } from '../theme'
 
 // Throttle render + DSP à ~30 Hz (latestFreqData reste valide dans le même RAF)
 const SAMPLE_INTERVAL_MS = 33
@@ -24,33 +25,23 @@ export class HarmonicsView {
   private unsubFrame: (() => void) | null = null
   private unsubFreq: (() => void) | null = null
   private resizeObserver: ResizeObserver | null = null
+  private unsubTheme: (() => void) | null = null
   private readonly infoEl: HTMLElement
 
   constructor(private readonly engine: AudioEngine) {
-    this.canvas = el('canvas', {
-      style: 'width:100%;display:block;border-radius:8px;',
-      'aria-hidden': 'true',
-    }) as HTMLCanvasElement
-    this.canvasWrap = el('div', { style: 'width:100%;' }, this.canvas)
+    this.canvas = el('canvas', { class: 'labo-view__canvas', 'aria-hidden': 'true' })
+    this.canvasWrap = el('div', { class: 'labo-view__plot' }, this.canvas)
     this.renderer = new HarmonicsRenderer(this.canvas)
     this.infoEl = el(
       'p',
-      {
-        style:
-          'font-size:0.9rem;color:var(--text-muted);margin-top:var(--space-3);min-height:1.4em;',
-        'aria-live': 'polite',
-      },
+      { class: 'labo-view__info', 'aria-live': 'polite' },
       t('harmonics.holdVowel')
     )
 
     this.root = el(
       'div',
-      {},
-      el(
-        'p',
-        { style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:var(--space-3);' },
-        t('harmonics.description')
-      ),
+      { class: 'labo-view' },
+      el('p', { class: 'labo-view__desc' }, t('harmonics.description')),
       this.canvasWrap,
       this.infoEl
     )
@@ -60,6 +51,8 @@ export class HarmonicsView {
     const sr = this.engine.getSampleRate()
     const binCount = this.engine.getFreqBinCount()
 
+    this.renderer.setColors(readCanvasColors())
+    this.unsubTheme = onThemeChange(() => this.renderer.setColors(readCanvasColors()))
     this.resizeObserver = createResizeObserver(this.canvasWrap, (w) => {
       this.renderer.resize(w, 260)
     })
@@ -92,6 +85,7 @@ export class HarmonicsView {
   destroy(): void {
     this.unsubFrame?.()
     this.unsubFreq?.()
+    this.unsubTheme?.()
     this.resizeObserver?.disconnect()
     this.smoother.reset()
   }

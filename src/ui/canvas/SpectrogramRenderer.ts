@@ -1,30 +1,25 @@
-import { setupHiDpiCanvas } from './canvasUtils'
+import { setupHiDpiCanvas, clearCanvas } from './canvasUtils'
+import { mixRgb, parseRgb } from './canvasColor'
+import type { Rgb } from './canvasColor'
+import type { CanvasColors } from '../theme'
 
-const COLOR_STOPS = [
-  { t: 0.0, r: 14, g: 17, b: 22 },
-  { t: 0.2, r: 20, g: 40, b: 80 },
-  { t: 0.45, r: 91, g: 206, b: 250 },
-  { t: 0.7, r: 200, g: 220, b: 255 },
-  { t: 0.85, r: 245, g: 169, b: 184 },
-  { t: 1.0, r: 255, g: 255, b: 255 },
-]
+interface ColorStop {
+  t: number
+  rgb: Rgb
+}
 
-function interpColor(t: number): [number, number, number] {
-  let lo = COLOR_STOPS[0]!
-  let hi = COLOR_STOPS[COLOR_STOPS.length - 1]!
-  for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
-    if (t >= COLOR_STOPS[i]!.t && t <= COLOR_STOPS[i + 1]!.t) {
-      lo = COLOR_STOPS[i]!
-      hi = COLOR_STOPS[i + 1]!
-      break
+// Quiet to loud: background, tone, voice, ink.
+const STOP_POSITIONS = [0, 0.35, 0.7, 1] as const
+
+function interpColor(stops: readonly ColorStop[], t: number): Rgb {
+  for (let i = 0; i < stops.length - 1; i++) {
+    const lo = stops[i]!
+    const hi = stops[i + 1]!
+    if (t >= lo.t && t <= hi.t) {
+      return mixRgb(lo.rgb, hi.rgb, hi.t === lo.t ? 0 : (t - lo.t) / (hi.t - lo.t))
     }
   }
-  const f = hi.t === lo.t ? 0 : (t - lo.t) / (hi.t - lo.t)
-  return [
-    Math.round(lo.r + (hi.r - lo.r) * f),
-    Math.round(lo.g + (hi.g - lo.g) * f),
-    Math.round(lo.b + (hi.b - lo.b) * f),
-  ]
+  return stops[stops.length - 1]!.rgb
 }
 
 export class SpectrogramRenderer {
@@ -33,9 +28,19 @@ export class SpectrogramRenderer {
   private height = 260
   private sampleRate = 48000
   private freqBinCount = 2048
+  private stops: readonly ColorStop[] = STOP_POSITIONS.map((t) => ({ t, rgb: [0, 0, 0] }))
+  private label = ''
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx2d = setupHiDpiCanvas(canvas, this.width, this.height)
+  }
+
+  // A new palette restarts the scroll so old and new colours never mix.
+  setColors(c: CanvasColors): void {
+    const palette = [c.bg, c.tone, c.voiceIn, c.ink].map(parseRgb)
+    this.stops = STOP_POSITIONS.map((t, i) => ({ t, rgb: palette[i]! }))
+    this.label = c.muted
+    clearCanvas(this.ctx2d, this.width, this.height, c.bg)
   }
 
   resize(w: number, h: number): void {
@@ -69,7 +74,7 @@ export class SpectrogramRenderer {
       const binIndex = Math.floor(freqRatio * usedBins)
       const db = freqData[binIndex] ?? -90
       const normalized = Math.max(0, Math.min(1, (db + 90) / 90))
-      const [r, g, b] = interpColor(normalized)
+      const [r, g, b] = interpColor(this.stops, normalized)
       const idx = row * 4
       col.data[idx] = r
       col.data[idx + 1] = g
@@ -79,7 +84,7 @@ export class SpectrogramRenderer {
     ctx.putImageData(col, W - 1, 0)
 
     // Labels fréquence axe Y (droite)
-    ctx.fillStyle = 'rgba(240,246,252,0.5)'
+    ctx.fillStyle = this.label
     ctx.font = '9px system-ui, sans-serif'
     ctx.textAlign = 'left'
     for (const freq of [1000, 2000, 4000, 8000]) {

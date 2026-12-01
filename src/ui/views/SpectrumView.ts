@@ -4,6 +4,7 @@ import type { AudioEngine } from '../../audio/AudioEngine'
 import { createResizeObserver } from '../canvas/canvasUtils'
 import { ScreenReaderLive } from '../components/ScreenReaderLive'
 import { t } from '../../i18n/strings'
+import { onThemeChange, readCanvasColors } from '../theme'
 
 const SILENCE_DB = -80
 
@@ -17,23 +18,17 @@ export class SpectrumView {
   private freqBinCount = 0
   private unsubFreq: (() => void) | null = null
   private resizeObserver: ResizeObserver | null = null
+  private unsubTheme: (() => void) | null = null
 
   constructor(private readonly engine: AudioEngine) {
-    this.canvas = el('canvas', {
-      style: 'width:100%;display:block;border-radius:8px;',
-      'aria-hidden': 'true',
-    })
-    this.canvasWrap = el('div', { style: 'width:100%;' }, this.canvas)
+    this.canvas = el('canvas', { class: 'labo-view__canvas', 'aria-hidden': 'true' })
+    this.canvasWrap = el('div', { class: 'labo-view__plot' }, this.canvas)
     this.renderer = new SpectrumRenderer(this.canvas)
 
     this.root = el(
       'div',
-      {},
-      el(
-        'p',
-        { style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:var(--space-3);' },
-        t('spectrum.description')
-      ),
+      { class: 'labo-view' },
+      el('p', { class: 'labo-view__desc' }, t('spectrum.description')),
       this.canvasWrap,
       this.liveRegion.element
     )
@@ -43,6 +38,8 @@ export class SpectrumView {
     this.sampleRate = this.engine.getSampleRate()
     this.freqBinCount = this.engine.getFreqBinCount()
     this.renderer.setSampleRate(this.sampleRate, this.freqBinCount)
+    this.renderer.setColors(readCanvasColors())
+    this.unsubTheme = onThemeChange(() => this.renderer.setColors(readCanvasColors()))
     this.resizeObserver = createResizeObserver(this.canvasWrap, (w) => {
       this.renderer.resize(w, 260)
     })
@@ -63,6 +60,7 @@ export class SpectrumView {
 
   destroy(): void {
     this.unsubFreq?.()
+    this.unsubTheme?.()
     this.resizeObserver?.disconnect()
   }
 

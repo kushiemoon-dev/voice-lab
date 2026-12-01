@@ -19,11 +19,7 @@ function hnrLevel(v: number): QualityLevel {
   return v > 15 ? 'good' : v > 7 ? 'warning' : 'bad'
 }
 
-const LEVEL_COLOR: Record<QualityLevel, string> = {
-  good: 'var(--success)',
-  warning: 'var(--warning)',
-  bad: 'var(--error)',
-}
+const EMPTY = '-'
 
 // Résout la clé t() à l'appel (pas à l'import), reflète la langue courante
 function levelKey(
@@ -90,50 +86,37 @@ export class VoiceQualityView {
   private intervalId: ReturnType<typeof setInterval> | null = null
 
   constructor(private readonly engine: AudioEngine) {
-    this.jitterValueEl = el('span', { class: 'stat-card__value' }, '—')
-    this.jitterBadgeEl = el('span', { style: 'font-size:0.75rem;margin-left:6px;' }, '')
-    this.shimmerValueEl = el('span', { class: 'stat-card__value' }, '—')
-    this.shimmerBadgeEl = el('span', { style: 'font-size:0.75rem;margin-left:6px;' }, '')
-    this.hnrValueEl = el('span', { class: 'stat-card__value' }, '—')
-    this.hnrBadgeEl = el('span', { style: 'font-size:0.75rem;margin-left:6px;' }, '')
+    this.jitterValueEl = el('span', { class: 'labo-stat__value' }, EMPTY)
+    this.jitterBadgeEl = el('span', { class: 'labo-stat__badge' }, '')
+    this.shimmerValueEl = el('span', { class: 'labo-stat__value' }, EMPTY)
+    this.shimmerBadgeEl = el('span', { class: 'labo-stat__badge' }, '')
+    this.hnrValueEl = el('span', { class: 'labo-stat__value' }, EMPTY)
+    this.hnrBadgeEl = el('span', { class: 'labo-stat__badge' }, '')
     this.interpretationEl = el(
       'p',
-      {
-        style:
-          'margin-top:var(--space-4);color:var(--text-muted);font-size:0.9rem;text-align:center;',
-        'aria-live': 'polite',
-      },
+      { class: 'labo-view__info', 'aria-live': 'polite' },
       t('quality.waiting')
     )
 
-    const jitterCard = el(
-      'div',
-      { class: 'stat-card' },
-      el('span', { class: 'stat-card__label' }, t('quality.jitter')),
-      el('div', { 'aria-live': 'polite' }, this.jitterValueEl, this.jitterBadgeEl)
-    )
-    const shimmerCard = el(
-      'div',
-      { class: 'stat-card' },
-      el('span', { class: 'stat-card__label' }, t('quality.shimmer')),
-      el('div', { 'aria-live': 'polite' }, this.shimmerValueEl, this.shimmerBadgeEl)
-    )
-    const hnrCard = el(
-      'div',
-      { class: 'stat-card' },
-      el('span', { class: 'stat-card__label' }, t('quality.hnr')),
-      el('div', { 'aria-live': 'polite' }, this.hnrValueEl, this.hnrBadgeEl)
-    )
+    const card = (label: string, value: HTMLElement, badge: HTMLElement): HTMLElement =>
+      el(
+        'div',
+        { class: 'labo-stat' },
+        el('span', { class: 'labo-stat__label' }, label),
+        el('div', { 'aria-live': 'polite' }, value, badge)
+      )
 
     this.root = el(
       'div',
-      {},
+      { class: 'labo-view' },
+      el('p', { class: 'labo-view__desc' }, t('quality.sustainedVowel')),
       el(
-        'p',
-        { style: 'color:var(--text-muted);font-size:0.9rem;margin-bottom:var(--space-4);' },
-        t('quality.sustainedVowel')
+        'div',
+        { class: 'labo-stats' },
+        card(t('quality.jitter'), this.jitterValueEl, this.jitterBadgeEl),
+        card(t('quality.shimmer'), this.shimmerValueEl, this.shimmerBadgeEl),
+        card(t('quality.hnr'), this.hnrValueEl, this.hnrBadgeEl)
       ),
-      el('div', { class: 'stats-grid' }, jitterCard, shimmerCard, hnrCard),
       this.interpretationEl
     )
   }
@@ -176,9 +159,9 @@ export class VoiceQualityView {
 
   private updateDisplay(m: VoiceQualityMetrics): void {
     if (!m.valid) {
-      this.jitterValueEl.textContent = '—'
-      this.shimmerValueEl.textContent = '—'
-      this.hnrValueEl.textContent = '—'
+      this.jitterValueEl.textContent = EMPTY
+      this.shimmerValueEl.textContent = EMPTY
+      this.hnrValueEl.textContent = EMPTY
       this.jitterBadgeEl.textContent = ''
       this.shimmerBadgeEl.textContent = ''
       this.hnrBadgeEl.textContent = ''
@@ -190,21 +173,21 @@ export class VoiceQualityView {
       const lvl = jitterLevel(m.jitter)
       this.jitterValueEl.textContent = `${m.jitter.toFixed(2)} %`
       this.jitterBadgeEl.textContent = t(levelKey(lvl))
-      this.jitterBadgeEl.style.color = LEVEL_COLOR[lvl]
+      this.jitterBadgeEl.dataset.level = lvl
     }
 
     if (m.shimmer !== null) {
       const lvl = shimmerLevel(m.shimmer)
       this.shimmerValueEl.textContent = `${m.shimmer.toFixed(2)} %`
       this.shimmerBadgeEl.textContent = t(levelKey(lvl))
-      this.shimmerBadgeEl.style.color = LEVEL_COLOR[lvl]
+      this.shimmerBadgeEl.dataset.level = lvl
     }
 
     if (m.hnr !== null) {
       const lvl = hnrLevel(m.hnr)
       this.hnrValueEl.textContent = `${m.hnr.toFixed(1)} dB`
       this.hnrBadgeEl.textContent = t(hnrLevelKey(lvl))
-      this.hnrBadgeEl.style.color = LEVEL_COLOR[lvl]
+      this.hnrBadgeEl.dataset.level = lvl
     }
 
     this.interpretationEl.textContent = globalInterpretation(m)

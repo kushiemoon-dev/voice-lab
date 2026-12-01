@@ -27,63 +27,34 @@ export class ResonanceView {
   private readonly smoother = new MedianSmoother(5, 0.85)
 
   constructor(private readonly engine: AudioEngine) {
-    this.apertureEl = el('span', {
-      style:
-        'color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: var(--space-1);',
-    })
-    this.brightnessEl = el('span', {
-      style:
-        'color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: var(--space-1);',
-    })
+    this.apertureEl = el('span', { class: 'labo-meter__hint' })
+    this.brightnessEl = el('span', { class: 'labo-meter__hint' })
     this.statusEl = el(
       'p',
-      {
-        'aria-live': 'polite',
-        style:
-          'font-size: 0.85rem; color: var(--text-muted); margin-top: var(--space-4); font-style: italic;',
-      },
+      { class: 'labo-view__info', 'aria-live': 'polite' },
       t('resonance.waiting')
     )
 
     const apertureBlock = el(
       'div',
-      { style: 'margin-bottom: var(--space-4);' },
-      el(
-        'div',
-        { style: 'font-size: 0.875rem; margin-bottom: var(--space-2);' },
-        t('resonance.aperture')
-      ),
+      { class: 'labo-meter' },
+      el('div', { class: 'labo-meter__label' }, t('resonance.aperture')),
       this.apertureMeter.element,
       this.apertureEl
     )
     const brightnessBlock = el(
       'div',
-      { style: 'margin-bottom: var(--space-4);' },
-      el(
-        'div',
-        { style: 'font-size: 0.875rem; margin-bottom: var(--space-2);' },
-        t('resonance.brightness')
-      ),
+      { class: 'labo-meter' },
+      el('div', { class: 'labo-meter__label' }, t('resonance.brightness')),
       this.brightnessMeter.element,
       this.brightnessEl
     )
 
     this.root = el(
       'div',
-      {},
-      el(
-        'p',
-        {
-          style:
-            'font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-4); font-style: italic;',
-        },
-        t('resonance.description')
-      ),
-      el(
-        'p',
-        { style: 'font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-4);' },
-        t('resonance.holdVowel')
-      ),
+      { class: 'labo-view' },
+      el('p', { class: 'labo-view__desc' }, t('resonance.description')),
+      el('p', { class: 'labo-view__desc' }, t('resonance.holdVowel')),
       apertureBlock,
       brightnessBlock,
       this.statusEl

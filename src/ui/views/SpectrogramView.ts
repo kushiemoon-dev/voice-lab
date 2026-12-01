@@ -3,6 +3,7 @@ import { SpectrogramRenderer } from '../canvas/SpectrogramRenderer'
 import type { AudioEngine } from '../../audio/AudioEngine'
 import { createResizeObserver } from '../canvas/canvasUtils'
 import { t } from '../../i18n/strings'
+import { onThemeChange, readCanvasColors } from '../theme'
 
 export class SpectrogramView {
   private readonly root: HTMLElement
@@ -11,31 +12,25 @@ export class SpectrogramView {
   private readonly renderer: SpectrogramRenderer
   private unsubFreq: (() => void) | null = null
   private resizeObserver: ResizeObserver | null = null
+  private unsubTheme: (() => void) | null = null
 
   constructor(private readonly engine: AudioEngine) {
-    this.canvas = el('canvas', {
-      style: 'width:100%;display:block;border-radius:8px;',
-      'aria-hidden': 'true',
-    })
-    this.canvasWrap = el('div', { style: 'width:100%;' }, this.canvas)
+    this.canvas = el('canvas', { class: 'labo-view__canvas', 'aria-hidden': 'true' })
+    this.canvasWrap = el('div', { class: 'labo-view__plot' }, this.canvas)
     this.renderer = new SpectrogramRenderer(this.canvas)
 
     this.root = el(
       'div',
-      {},
-      el(
-        'p',
-        {
-          style: 'font-size:0.85rem;color:var(--text-muted);margin-bottom:var(--space-3);',
-        },
-        t('spectrogram.description')
-      ),
+      { class: 'labo-view' },
+      el('p', { class: 'labo-view__desc' }, t('spectrogram.description')),
       this.canvasWrap
     )
   }
 
   mount(): void {
     this.renderer.setSampleRate(this.engine.getSampleRate(), this.engine.getFreqBinCount())
+    this.renderer.setColors(readCanvasColors())
+    this.unsubTheme = onThemeChange(() => this.renderer.setColors(readCanvasColors()))
     this.resizeObserver = createResizeObserver(this.canvasWrap, (w) => {
       this.renderer.resize(w, 260)
     })
@@ -46,6 +41,7 @@ export class SpectrogramView {
 
   destroy(): void {
     this.unsubFreq?.()
+    this.unsubTheme?.()
     this.resizeObserver?.disconnect()
   }
 

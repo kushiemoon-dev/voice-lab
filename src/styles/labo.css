@@ -1,0 +1,216 @@
+/* Lab drawer: slides over the session from the right */
+
+.labo {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(560px, 94vw);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 26px;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateX(105%);
+  transition:
+    transform 0.45s var(--ease),
+    background 0.4s var(--ease);
+}
+
+.labo--open {
+  transform: none;
+}
+
+.labo__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.labo__title {
+  font: 700 1.9rem / 1.05 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.labo__close,
+.labo__chip,
+.labo-view__btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: 400 0.9rem var(--body);
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.labo__close {
+  flex: none;
+  color: var(--muted);
+}
+
+.labo__close:hover,
+.labo__chip:hover,
+.labo-view__btn:hover {
+  border-color: var(--tone);
+  color: var(--tone);
+}
+
+.labo__intro {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.labo__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.labo__chip[aria-pressed='true'],
+.labo__chip[aria-pressed='true']:hover {
+  background: var(--solid);
+  border-color: var(--solid);
+  color: var(--solid-ink);
+  font-weight: 700;
+}
+
+.labo__close:focus-visible,
+.labo__chip:focus-visible,
+.labo-view__btn:focus-visible {
+  outline: 3px solid var(--tone);
+  outline-offset: 2px;
+}
+
+/* Analysis views */
+
+.labo-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.labo-view__title {
+  font: 700 1.2rem var(--display);
+}
+
+.labo-view__desc {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.labo-view__info {
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.labo-view__plot {
+  width: 100%;
+}
+
+.labo-view__canvas {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.labo-view__btn {
+  align-self: flex-start;
+}
+
+.labo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.labo-stat {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.labo-stat__label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.labo-stat__value {
+  font: 700 1.5rem var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.labo-stat__badge {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.labo-stat__badge[data-level='warning'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.labo-stat__badge[data-level='bad'] {
+  color: var(--rec);
+  font-weight: 700;
+}
+
+.labo-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.labo-meter__label {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.labo-meter__hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.labo-meter .meter {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.labo-meter .meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tone);
+}
+
+@media (max-width: 759px) {
+  .labo {
+    inset: 0;
+    width: 100%;
+    padding: 18px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labo,
+  .labo__close,
+  .labo__chip,
+  .labo-view__btn,
+  .labo-meter .meter__fill {
+    transition: none;
+  }
+}

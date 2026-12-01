@@ -1,7 +1,7 @@
 import { setupHiDpiCanvas, clearCanvas } from './canvasUtils'
-
-const BG_COLOR = '#0e1116'
-const LABEL_COLOR = 'rgba(240,246,252,0.45)'
+import { mixRgb, parseRgb } from './canvasColor'
+import type { Rgb } from './canvasColor'
+import type { CanvasColors } from '../theme'
 
 const FREQ_MARKERS = [100, 200, 500, 1000, 2000, 4000, 8000]
 
@@ -11,9 +11,22 @@ export class SpectrumRenderer {
   private height = 260
   private sampleRate = 48000
   private freqBinCount = 2048
+  private bg = ''
+  private label = ''
+  private tick = ''
+  private low: Rgb = [0, 0, 0]
+  private high: Rgb = [0, 0, 0]
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx2d = setupHiDpiCanvas(canvas, this.width, this.height)
+  }
+
+  setColors(c: CanvasColors): void {
+    this.bg = c.bg
+    this.label = c.muted
+    this.tick = c.line
+    this.low = parseRgb(c.tone)
+    this.high = parseRgb(c.voiceIn)
   }
 
   resize(w: number, h: number): void {
@@ -29,7 +42,7 @@ export class SpectrumRenderer {
 
   render(freqData: Float32Array): void {
     const { ctx2d: ctx, width: W, height: H } = this
-    clearCanvas(ctx, W, H, BG_COLOR)
+    clearCanvas(ctx, W, H, this.bg)
 
     const nyquist = this.sampleRate / 2
     const maxFreq = 8000
@@ -44,25 +57,20 @@ export class SpectrumRenderer {
       const normalized = Math.max(0, Math.min(1, (db + 90) / 90))
       const barH = normalized * (H - PAD_TOP)
       const x = i * barWidth
-      const t = i / usedBins
-
-      const r = Math.round(91 + (245 - 91) * t)
-      const g = Math.round(206 + (169 - 206) * t)
-      const b = Math.round(250 + (184 - 250) * t)
+      const [r, g, b] = mixRgb(this.low, this.high, i / usedBins)
       ctx.fillStyle = `rgb(${r},${g},${b})`
       ctx.fillRect(x, H - barH, barWidth, barH)
     }
 
-    ctx.fillStyle = LABEL_COLOR
     ctx.font = '10px system-ui, sans-serif'
     ctx.textAlign = 'center'
     for (const freq of FREQ_MARKERS) {
       if (freq > maxFreq) break
       const x = (freq / maxFreq) * W
+      ctx.fillStyle = this.label
       ctx.fillText(freq >= 1000 ? `${freq / 1000}k` : `${freq}`, x, H - 4)
-      ctx.fillStyle = 'rgba(240,246,252,0.2)'
+      ctx.fillStyle = this.tick
       ctx.fillRect(x, H - PAD_TOP, 1, PAD_TOP - 6)
-      ctx.fillStyle = LABEL_COLOR
     }
   }
 }
