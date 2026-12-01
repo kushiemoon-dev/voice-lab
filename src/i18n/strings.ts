@@ -3,16 +3,6 @@ export type Lang = 'en' | 'fr'
 const en = {
   // App-level
   'app.title': 'Voice Lab',
-  'app.tagline': 'Real-time voice training for trans and non-binary voices',
-  'app.unsupported': "Your browser doesn't support the audio features Voice Lab needs.",
-  'app.unsupportedHint': 'Use an up-to-date Chrome, Edge or Firefox, over HTTPS.',
-
-  // Navigation
-  'nav.pitch': 'Pitch',
-  'nav.tones': 'Tones',
-  'nav.phrases': 'Phrases',
-  'nav.record': 'Record',
-  'nav.labo': 'Lab',
 
   // Header
   'header.home': 'Voice Lab, back to home',
@@ -95,54 +85,6 @@ const en = {
   'mobile.tab.ref': 'Reference',
   'mobile.tab.takes': 'Takes',
 
-  // Landing page
-  'landing.hero.tagline': 'Train your voice in real time, right in your browser.',
-  'landing.hero.audience':
-    'Built for trans and non-binary voice work, alongside speech therapy sessions.',
-  'landing.cta': 'Get started',
-  'landing.privacy.title': 'Your voice never leaves your device',
-  'landing.privacy.local': '100% local, nothing is sent anywhere',
-  'landing.privacy.noRecord': 'Nothing is recorded or kept',
-  'landing.privacy.noTrack': 'No account, no tracking, no ads',
-  'landing.privacy.free': 'Free and open source',
-  'landing.features.title': 'Features',
-  'landing.features.pitch': 'See your voice pitch live.',
-  'landing.features.tones': 'Reference notes and scales for your range.',
-  'landing.features.phrases': 'Practice sentences to read aloud.',
-  'landing.features.record': 'Record yourself and listen back. Nothing is sent.',
-  'landing.features.labo': 'Spectrogram, harmonics and voice quality analysis.',
-
-  // Footer
-  'footer.privacy': '100% local, no data leaves your device.',
-  'footer.disclaimer': 'A practice tool. It does not replace speech therapy.',
-  'footer.openSource': 'Open source on GitHub',
-
-  // Pitch view
-  'pitch.title': 'Pitch',
-  'pitch.idle': 'Speak to see your pitch',
-  'pitch.target': 'Reference:',
-  'pitch.targetNone': 'None',
-  'pitch.band.low': 'Low (60–150 Hz)',
-  'pitch.band.mid': 'Mid (150–250 Hz)',
-  'pitch.band.high': 'High (250–500 Hz)',
-  'pitch.volume': 'Volume',
-  'pitch.targetLabel': 'Frequency reference',
-
-  // Record view
-  'record.privacy': 'Nothing leaves your device. The recording stays in memory only.',
-  'record.listen': 'Listen back',
-  'record.listenStop': 'Stop',
-  'record.clear': 'Clear',
-  'record.status.ready': 'Ready',
-  'record.title': 'Recording',
-  'record.status.initializing': 'Waiting for the microphone…',
-  'record.audioUnavailable': 'Audio is unavailable',
-  'record.status.progress': 'Recording',
-  'record.status.cleared': 'Recording cleared',
-  'record.start': 'Record',
-  'record.stop': 'Stop',
-  'record.recorded': 'recorded',
-
   // Labo view
   'labo.title': 'Acoustic analysis lab',
   'labo.close': 'Close',
@@ -152,11 +94,9 @@ const en = {
   'labo.tab.harmonics': 'Harmonics',
   'labo.tab.stats': 'Statistics',
   'labo.tab.quality': 'Voice quality',
-  'labo.navLabel': 'Lab analysis views',
 
   // Stats
   'stats.reset': 'Reset',
-  'stats.noData': 'Speak to start collecting statistics.',
   'stats.title': 'Session statistics',
   'stats.description': 'Speak to build up statistics over the session.',
   'stats.min': 'Minimum',
@@ -167,7 +107,6 @@ const en = {
   'stats.frames': 'Frames analysed',
 
   // Voice quality
-  'quality.title': 'Voice quality',
   'quality.jitter': 'Jitter',
   'quality.shimmer': 'Shimmer',
   'quality.hnr': 'HNR',
@@ -196,21 +135,6 @@ const en = {
     "Your browser can't use the microphone. Try an up-to-date Chrome, Edge or Firefox.",
   'error.micUnknown': "The microphone couldn't start. Try again, or reload the page.",
 
-  // Phrases view
-  'phrases.title': 'Sentences to read',
-  'phrases.subtitle': 'Read these sentences aloud and watch your intonation curve.',
-  'phrases.theme': 'Theme',
-  'phrases.prev': 'Previous',
-  'phrases.next': 'Next',
-  'phrases.random': 'Random',
-
-  // Tones view
-  'tones.title': 'Reference tones',
-  'tones.description': 'Pick a note and match it. The pitch graph shows whether you are in tune.',
-  'tones.selectPlaceholder': 'Pick a note',
-  'tones.play': 'Play',
-  'tones.stop': 'Stop',
-
   // Labo sub-views
   'spectrum.description': 'Live frequency spectrum, 0 to 8,000 Hz',
   'spectrogram.description':
@@ -221,9 +145,6 @@ const en = {
   'harmonics.fundamental': 'Fundamental',
   'harmonics.detected': 'harmonics detected',
 
-  // Phrases counter prefix
-  'phrases.counter': 'Sentence',
-
   // Voice quality interpretation fragments
   'quality.issue.highJitter': 'high jitter',
   'quality.issue.highShimmer': 'high shimmer',
@@ -231,11 +152,6 @@ const en = {
   'quality.warning.borderlineJitter': 'borderline jitter',
   'quality.warning.borderlineShimmer': 'borderline shimmer',
   'quality.warning.borderlineHNR': 'borderline HNR',
-
-  // Record export
-  'record.export': 'Export as WAV',
-  'record.workletError':
-    "Recording won't start in this browser. Try an up-to-date Chrome, Edge or Firefox.",
 
   // Theme labels
   'theme.general': 'General',
@@ -250,14 +166,8 @@ const en = {
 
   // Accessibility
   'a11y.skipToContent': 'Skip to content',
-  'a11y.switchLanguage': 'Switch to French',
-  'a11y.nav': 'Navigation',
-  'a11y.modes': 'Modes',
 
-  // Record export filename
-  'record.exportFilename': 'voice-recording.wav',
-
-  // Intonation (PhrasesView)
+  // Intonation
   'intonation.rangeLabel': 'Intonation range',
   'intonation.semitones': 'st',
   'intonation.flat': 'fairly flat',
@@ -266,14 +176,14 @@ const en = {
   'intonation.context': 'There is no ideal value. Context and emotion shape intonation.',
   'intonation.waiting': 'Speak to measure your intonation',
 
-  // Volume (PitchView)
+  // Volume
   'volume.level.verysoft': 'Very soft',
   'volume.level.soft': 'Soft',
   'volume.level.moderate': 'Moderate',
   'volume.level.loud': 'Loud',
   'volume.level.veryloud': 'Very loud',
 
-  // Resonance / Formants (LaboView)
+  // Resonance and formants
   'labo.tab.resonance': 'Resonance',
   'resonance.description': 'Experimental, most reliable on held vowels.',
   'resonance.holdVowel': 'Hold a vowel (A, E, I, O, U) for a steady reading.',
@@ -291,16 +201,6 @@ const en = {
 const fr: Record<keyof typeof en, string> = {
   // App-level
   'app.title': 'Voice Lab',
-  'app.tagline': 'Entraînement vocal en temps réel pour voix trans et non binaires',
-  'app.unsupported': 'Ton navigateur ne gère pas les fonctions audio dont Voice Lab a besoin.',
-  'app.unsupportedHint': 'Utilise Chrome, Edge ou Firefox à jour, en HTTPS.',
-
-  // Navigation
-  'nav.pitch': 'Fréquence',
-  'nav.tones': 'Tonalités',
-  'nav.phrases': 'Phrases',
-  'nav.record': 'Enregistrer',
-  'nav.labo': 'Labo',
 
   // Header
   'header.home': "Voice Lab, retour à l'accueil",
@@ -383,54 +283,6 @@ const fr: Record<keyof typeof en, string> = {
   'mobile.tab.ref': 'Repère',
   'mobile.tab.takes': 'Prises',
 
-  // Landing page
-  'landing.hero.tagline': 'Entraîne ta voix en temps réel, directement dans ton navigateur.',
-  'landing.hero.audience':
-    "Conçu pour le travail vocal trans et non binaire, en complément des séances d'orthophonie.",
-  'landing.cta': 'Commencer',
-  'landing.privacy.title': 'Ta voix ne quitte jamais ton appareil',
-  'landing.privacy.local': "100 % local, rien n'est envoyé nulle part",
-  'landing.privacy.noRecord': "Rien n'est enregistré ni conservé",
-  'landing.privacy.noTrack': 'Pas de compte, pas de pistage, pas de pub',
-  'landing.privacy.free': 'Gratuit et open source',
-  'landing.features.title': 'Fonctionnalités',
-  'landing.features.pitch': 'Vois ta fréquence vocale en direct.',
-  'landing.features.tones': 'Des notes de référence et des gammes pour ton registre.',
-  'landing.features.phrases': 'Des phrases à lire à voix haute.',
-  'landing.features.record': "Enregistre-toi et réécoute-toi. Rien n'est envoyé.",
-  'landing.features.labo': 'Spectrogramme, harmoniques et analyse de la qualité vocale.',
-
-  // Footer
-  'footer.privacy': '100 % local, aucune donnée ne quitte ton appareil.',
-  'footer.disclaimer': "Un outil d'exercice, il ne remplace pas un suivi orthophonique.",
-  'footer.openSource': 'Open source sur GitHub',
-
-  // Pitch view
-  'pitch.title': 'Fréquence',
-  'pitch.idle': 'Parle pour voir ta fréquence',
-  'pitch.target': 'Repère :',
-  'pitch.targetNone': 'Aucun',
-  'pitch.band.low': 'Graves (60–150 Hz)',
-  'pitch.band.mid': 'Médiums (150–250 Hz)',
-  'pitch.band.high': 'Aigus (250–500 Hz)',
-  'pitch.volume': 'Volume',
-  'pitch.targetLabel': 'Repère de fréquence',
-
-  // Record view
-  'record.privacy': "Rien ne quitte ton appareil. L'enregistrement reste en mémoire vive.",
-  'record.listen': 'Écouter',
-  'record.listenStop': 'Arrêter',
-  'record.clear': 'Effacer',
-  'record.status.ready': 'Prêt',
-  'record.title': 'Enregistrement',
-  'record.status.initializing': 'En attente du micro…',
-  'record.audioUnavailable': "L'audio est indisponible",
-  'record.status.progress': 'Enregistrement en cours',
-  'record.status.cleared': 'Enregistrement effacé',
-  'record.start': 'Enregistrer',
-  'record.stop': 'Arrêter',
-  'record.recorded': 'enregistrées',
-
   // Labo view
   'labo.title': "Laboratoire d'analyse acoustique",
   'labo.close': 'Fermer',
@@ -440,11 +292,9 @@ const fr: Record<keyof typeof en, string> = {
   'labo.tab.harmonics': 'Harmoniques',
   'labo.tab.stats': 'Statistiques',
   'labo.tab.quality': 'Qualité vocale',
-  'labo.navLabel': "Vues d'analyse du labo",
 
   // Stats
   'stats.reset': 'Réinitialiser',
-  'stats.noData': 'Parle pour commencer à collecter des statistiques.',
   'stats.title': 'Statistiques de la séance',
   'stats.description': 'Parle pour accumuler des statistiques au fil de la séance.',
   'stats.min': 'Minimum',
@@ -455,7 +305,6 @@ const fr: Record<keyof typeof en, string> = {
   'stats.frames': 'Trames analysées',
 
   // Voice quality
-  'quality.title': 'Qualité vocale',
   'quality.jitter': 'Jitter',
   'quality.shimmer': 'Shimmer',
   'quality.hnr': 'HNR',
@@ -484,22 +333,6 @@ const fr: Record<keyof typeof en, string> = {
     'Ton navigateur ne gère pas le micro. Essaie Chrome, Edge ou Firefox à jour.',
   'error.micUnknown': "Le micro n'a pas pu s'ouvrir. Réessaie, ou recharge la page.",
 
-  // Phrases view
-  'phrases.title': 'Phrases à lire',
-  'phrases.subtitle': 'Lis ces phrases à voix haute et observe la courbe de ton intonation.',
-  'phrases.theme': 'Thème',
-  'phrases.prev': 'Précédente',
-  'phrases.next': 'Suivante',
-  'phrases.random': 'Au hasard',
-
-  // Tones view
-  'tones.title': 'Tons de référence',
-  'tones.description':
-    'Choisis une note et imite-la. Le graphe de hauteur te montre si tu es dans le ton.',
-  'tones.selectPlaceholder': 'Choisis une note',
-  'tones.play': 'Jouer',
-  'tones.stop': 'Arrêter',
-
   // Labo sub-views
   'spectrum.description': 'Spectre de fréquences en direct, de 0 à 8 000 Hz',
   'spectrogram.description':
@@ -510,9 +343,6 @@ const fr: Record<keyof typeof en, string> = {
   'harmonics.fundamental': 'Fondamentale',
   'harmonics.detected': 'harmoniques détectées',
 
-  // Phrases counter prefix
-  'phrases.counter': 'Phrase',
-
   // Voice quality interpretation fragments
   'quality.issue.highJitter': 'jitter élevé',
   'quality.issue.highShimmer': 'shimmer élevé',
@@ -520,11 +350,6 @@ const fr: Record<keyof typeof en, string> = {
   'quality.warning.borderlineJitter': 'jitter limite',
   'quality.warning.borderlineShimmer': 'shimmer limite',
   'quality.warning.borderlineHNR': 'HNR limite',
-
-  // Record export
-  'record.export': 'Exporter en WAV',
-  'record.workletError':
-    "L'enregistrement ne démarre pas dans ce navigateur. Essaie Chrome, Edge ou Firefox à jour.",
 
   // Theme labels
   'theme.general': 'Général',
@@ -539,14 +364,8 @@ const fr: Record<keyof typeof en, string> = {
 
   // Accessibility
   'a11y.skipToContent': 'Aller au contenu',
-  'a11y.switchLanguage': 'Passer en anglais',
-  'a11y.nav': 'Navigation',
-  'a11y.modes': 'Modes',
 
-  // Record export filename
-  'record.exportFilename': 'voix-enregistrement.wav',
-
-  // Intonation (PhrasesView)
+  // Intonation
   'intonation.rangeLabel': "Étendue d'intonation",
   'intonation.semitones': 'st',
   'intonation.flat': 'plutôt plate',
@@ -555,14 +374,14 @@ const fr: Record<keyof typeof en, string> = {
   'intonation.context': "Il n'y a pas de valeur idéale. Le contexte et l'émotion font tout.",
   'intonation.waiting': 'Parle pour mesurer ton intonation',
 
-  // Volume (PitchView)
+  // Volume
   'volume.level.verysoft': 'Très douce',
   'volume.level.soft': 'Douce',
   'volume.level.moderate': 'Modérée',
   'volume.level.loud': 'Forte',
   'volume.level.veryloud': 'Très forte',
 
-  // Resonance / Formants (LaboView)
+  // Resonance and formants
   'labo.tab.resonance': 'Résonance',
   'resonance.description': 'Expérimental, plus fiable sur les voyelles tenues.',
   'resonance.holdVowel': 'Tiens une voyelle (A, E, I, O, U) pour une mesure stable.',

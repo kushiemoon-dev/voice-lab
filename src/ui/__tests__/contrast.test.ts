@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import css from '../../styles/theme-tokens.css?raw'
+import css from '../../styles/tokens.css?raw'
 
 type ThemeName = 'light' | 'dark'
 

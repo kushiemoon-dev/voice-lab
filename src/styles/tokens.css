@@ -1,55 +1,42 @@
 :root {
-  /* Palette drapeau trans */
-  --trans-blue: #5bcefa;
-  --trans-pink: #f5a9b8;
-  --trans-white: #ffffff;
-
-  /* Surfaces */
-  --bg: #0e1116;
-  --surface: #161b22;
-  --surface-raised: #21262d;
-  --border: #30363d;
-
-  /* Texte */
-  --text: #f0f6fc;
-  --text-muted: #8b949e;
-  --text-on-accent: #0e1116;
-
-  /* Accents fonctionnels */
-  --success: #3fb950;
-  --error: #f85149;
-  --warning: #d29922;
-
-  /* Typographie */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
-
-  /* Espacements */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-
-  /* Rayons */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-
-  /* Transitions */
-  --transition: 150ms ease;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --radius: 22px;
 }
 
-:root {
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #e3dfff;
+  --surface: #f4f1ff;
+  --ink: #1b1446;
+  --muted: #5a528c;
+  --line: rgba(27, 20, 70, .13);
+  --grid: rgba(27, 20, 70, .07);
+  --voice-in: #c81d5f;
+  --voice-out: rgba(27, 20, 70, .45);
+  --zone: rgba(232, 36, 111, .08);
+  --tone: #0b7fc4;
+  --solid: #1b1446;
+  --solid-ink: #f4f1ff;
+  --rec: #c81d5f;
+  --rec-ink: #ffffff;
+}
 
-  /* Brand gradient (reused in header/h1/CTA) */
-  --brand-gradient: linear-gradient(90deg, var(--trans-blue), var(--trans-pink));
-
-  /* Layout */
-  --header-height: 56px;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #130d26;
+  --surface: #1d1536;
+  --ink: #f1ecff;
+  --muted: #a79dcb;
+  --line: rgba(241, 236, 255, .13);
+  --grid: rgba(241, 236, 255, .06);
+  --voice-in: #ff8fb4;
+  --voice-out: rgba(241, 236, 255, .5);
+  --zone: rgba(255, 143, 180, .1);
+  --tone: #6fd3ff;
+  --solid: #f1ecff;
+  --solid-ink: #130d26;
+  --rec: #ff5c93;
+  --rec-ink: #130d26;
 }
