@@ -31,6 +31,8 @@ export interface GraphRenderer {
 const GUTTER = 48
 const PAD_TOP = 24
 const PAD_BOTTOM = 56
+// Under 760px the mic line wraps onto two lines: the recording mark sits above it.
+const PAD_BOTTOM_COMPACT = 88
 const LINE_WIDTH = 5
 const REC_WIDTH = 4
 const ZONE_SPEED = 7
@@ -69,7 +71,8 @@ export class SessionGraphRenderer implements GraphRenderer {
   }
 
   get plotBottom(): number {
-    return Math.max(PAD_TOP + 1, this.height - PAD_BOTTOM)
+    const pad = this.compact ? PAD_BOTTOM_COMPACT : PAD_BOTTOM
+    return Math.max(PAD_TOP + 1, this.height - pad)
   }
 
   resize(w: number, h: number): void {
@@ -209,30 +212,42 @@ export class SessionGraphRenderer implements GraphRenderer {
     return zoneStatus(hz, this.refHz) === 'in' ? c.voiceIn : c.voiceOut
   }
 
+  /** One path per run of same colour points, stroked once, so translucent colours never stack. */
   private drawCurve(
     ctx: CanvasRenderingContext2D,
     c: CanvasColors,
     xOf: (t: number) => number
   ): void {
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(GUTTER, 0, this.width - GUTTER, this.height)
+    ctx.clip()
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.lineWidth = LINE_WIDTH
     let prev: { x: number; y: number } | null = null
+    let runColor: string | null = null
     for (const p of this.points) {
       if (p.hz === null) {
+        if (runColor !== null) ctx.stroke()
         prev = null
+        runColor = null
         continue
       }
       const next = { x: xOf(p.t), y: this.y(p.hz) }
-      if (prev && next.x > GUTTER) {
-        ctx.strokeStyle = this.segmentColor(p.hz, c)
+      const color = this.segmentColor(p.hz, c)
+      if (prev && color !== runColor) {
+        if (runColor !== null) ctx.stroke()
+        runColor = color
+        ctx.strokeStyle = color
         ctx.beginPath()
-        ctx.moveTo(Math.max(prev.x, GUTTER), prev.y)
-        ctx.lineTo(next.x, next.y)
-        ctx.stroke()
+        ctx.moveTo(prev.x, prev.y)
       }
+      if (prev) ctx.lineTo(next.x, next.y)
       prev = next
     }
+    if (runColor !== null) ctx.stroke()
+    ctx.restore()
   }
 
   private drawRec(
@@ -260,8 +275,7 @@ export class SessionGraphRenderer implements GraphRenderer {
     if (!last || last.hz === null || last.t !== nowMs) return
     const x = this.width * HEAD_RATIO
     const y = this.y(last.hz)
-    const inZone = this.zoneVisible && zoneStatus(last.hz, this.refHz) === 'in'
-    ctx.fillStyle = inZone ? c.voiceIn : c.ink
+    ctx.fillStyle = this.segmentColor(last.hz, c)
     ctx.globalAlpha = 0.18
     ctx.beginPath()
     ctx.arc(x, y, 10 + last.vol * 20, 0, Math.PI * 2)
