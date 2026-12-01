@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.3.0 (2026-12-01)
+
+### Features
+- **New interface**: the five separate modes are replaced by one session where everything stays in view on desktop: the live pitch graph, the sentence to read, the reference and your takes. On mobile the graph always stays on screen, with one panel at a time and a record button within thumb reach.
+- **Free reference in hertz**: click the graph to set your reference to the exact hertz, or step it by 5 Hz. The target zone (two semitones on each side) glides to its new place and can be hidden.
+- **Multiple takes**: choose a maximum length (30 s, 1 min, 2 min, 5 min) and keep several takes, up to 5 minutes in total, each with its own waveform, playback, WAV export and delete.
+- **Lab drawer**: the advanced analyses (spectrum, spectrogram, harmonics, resonance, voice quality, statistics) open in a drawer over the session, which keeps running behind.
+- New visual identity with light and dark themes (following the system by default), embedded fonts, and rewritten copy in a direct, friendly tone in French and English.
+
+### Fixes
+- WAV export is now fully local: it never sends the recording over the network.
+- The browser warns before leaving the page while takes exist, so switching language no longer drops them silently.
+
+### Internal
+- Fonts are served locally (Bricolage Grotesque, Atkinson Hyperlegible, OFL), no request to any font CDN.
+- The old mode based interface and its views are removed; the audio engine is unchanged.
+
 ## v0.2.1 (2026-09-23)
 
 ### Fixes
