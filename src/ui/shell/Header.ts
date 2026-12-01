@@ -37,13 +37,14 @@ export class Header {
       this.themeButton.textContent = themeLabel(theme)
     })
 
+    const otherLang = getLang() === 'fr' ? 'en' : 'fr'
     const langButton = el(
       'button',
-      { type: 'button', class: 'topbar__link', 'aria-label': t('a11y.switchLanguage') },
+      { type: 'button', class: 'topbar__link', lang: otherLang },
       t('header.lang')
     )
     langButton.addEventListener('click', () => {
-      setLang(getLang() === 'fr' ? 'en' : 'fr')
+      setLang(otherLang)
       window.location.reload()
     })
 

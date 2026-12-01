@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { t, tf, setLang, getLang, catalogFor, type StringKey } from '../strings'
 
 afterEach(() => {
@@ -51,5 +51,51 @@ describe('strings catalog', () => {
     setLang('fr')
     expect(t('intro.title')).toBe('Entraîne ta voix, chez toi.')
     expect(t('takes.full')).toBe('Mémoire pleine. Efface une prise pour en enregistrer une autre.')
+  })
+})
+
+describe('language storage', () => {
+  const spies: { mockRestore(): void }[] = []
+  const block = (method: 'getItem' | 'setItem'): void => {
+    spies.push(
+      vi.spyOn(localStorage, method).mockImplementation(() => {
+        throw new Error('blocked')
+      })
+    )
+  }
+
+  afterEach(() => {
+    spies.splice(0).forEach((spy) => spy.mockRestore())
+    vi.resetModules()
+    localStorage.removeItem('lang')
+  })
+
+  const detected = (): string => (navigator.language.startsWith('fr') ? 'fr' : 'en')
+
+  it('setLang does not throw when storage is blocked', () => {
+    block('setItem')
+    expect(() => setLang('fr')).not.toThrow()
+    expect(getLang()).toBe('fr')
+  })
+
+  it('an invalid stored value falls back to detection', async () => {
+    localStorage.setItem('lang', 'xx')
+    vi.resetModules()
+    const fresh = await import('../strings')
+    expect(fresh.getLang()).toBe(detected())
+  })
+
+  it('a stored value that cannot be read falls back to detection', async () => {
+    block('getItem')
+    vi.resetModules()
+    const fresh = await import('../strings')
+    expect(fresh.getLang()).toBe(detected())
+  })
+
+  it('a valid stored value is used', async () => {
+    localStorage.setItem('lang', 'fr')
+    vi.resetModules()
+    const fresh = await import('../strings')
+    expect(fresh.getLang()).toBe('fr')
   })
 })

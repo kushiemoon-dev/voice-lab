@@ -589,10 +589,18 @@ function detectLang(): Lang {
   }
 }
 
-const stored = (
-  typeof localStorage !== 'undefined' ? localStorage.getItem('lang') : null
-) as Lang | null
-let current: Lang = stored ?? detectLang()
+const isLang = (value: unknown): value is Lang => value === 'fr' || value === 'en'
+
+const readStoredLang = (): Lang | null => {
+  try {
+    const stored = localStorage.getItem('lang')
+    return isLang(stored) ? stored : null
+  } catch {
+    return null
+  }
+}
+
+let current: Lang = readStoredLang() ?? detectLang()
 
 export function getLang(): Lang {
   return current
@@ -600,8 +608,10 @@ export function getLang(): Lang {
 
 export function setLang(l: Lang): void {
   current = l
-  if (typeof localStorage !== 'undefined') {
+  try {
     localStorage.setItem('lang', l)
+  } catch {
+    // Storage blocked: the choice lasts for this page only.
   }
 }
 

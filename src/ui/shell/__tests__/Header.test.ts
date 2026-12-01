@@ -68,17 +68,49 @@ describe('Header', () => {
     expect(opts.onHome).toHaveBeenCalledTimes(1)
   })
 
-  it('language button switches language then reloads', () => {
+  const stubReload = (): ReturnType<typeof vi.fn<() => void>> => {
     const reload = vi.fn<() => void>()
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       reload,
     } as Location)
+    return reload
+  }
+
+  it('language button is named by its text, switches to English then reloads', () => {
+    const reload = stubReload()
     const lang = btn('English')
-    expect(lang.getAttribute('aria-label')).toBe('Passer en anglais')
+    expect(lang.hasAttribute('aria-label')).toBe(false)
+    expect(lang.getAttribute('lang')).toBe('en')
     lang.click()
     expect(getLang()).toBe('en')
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('language button switches from English to French', () => {
+    h.destroy()
+    setLang('en')
+    h = new Header(opts)
+    const reload = stubReload()
+    const lang = btn('Français')
+    expect(lang.getAttribute('lang')).toBe('fr')
+    lang.click()
+    expect(getLang()).toBe('fr')
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('language button still reloads when storage is blocked', () => {
+    const reload = stubReload()
+    const blocked = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    try {
+      btn('English').click()
+      expect(getLang()).toBe('en')
+      expect(reload).toHaveBeenCalledTimes(1)
+    } finally {
+      blocked.mockRestore()
+    }
   })
 
   it('destroy stops following theme changes', () => {
