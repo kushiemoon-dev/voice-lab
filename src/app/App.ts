@@ -25,6 +25,8 @@ export class App {
   private entrance = false
   /** Bumped on release, so a request still pending when the session closes is dropped. */
   private micEpoch = 0
+  /** The request in flight: the next one waits for it, so a stale cleanup never hits a new mic. */
+  private pending: Promise<boolean> | null = null
 
   constructor(private readonly root: Element) {
     this.header = new Header({
@@ -47,10 +49,18 @@ export class App {
   }
 
   /** Asks for the microphone and starts the engine; resolves true once the mic is live. */
-  async openMic(): Promise<boolean> {
-    const { micStatus } = this.store.getState()
-    if (micStatus === 'granted') return true
-    if (micStatus === 'requesting') return false
+  openMic(): Promise<boolean> {
+    const next = (): Promise<boolean> => this.requestMic()
+    const run = this.pending === null ? next() : this.pending.then(next, next)
+    this.pending = run
+    void run.finally(() => {
+      if (this.pending === run) this.pending = null
+    })
+    return run
+  }
+
+  private async requestMic(): Promise<boolean> {
+    if (this.store.getState().micStatus === 'granted') return true
 
     const epoch = this.micEpoch
     this.store.setState({ micStatus: 'requesting', micError: null })
@@ -78,8 +88,8 @@ export class App {
     for (const track of stream.getTracks()) track.addEventListener('ended', this.onTrackEnded)
     await this.session.attachStream(stream)
     if (epoch !== this.micEpoch) {
-      // Left during the attach: the stream is already released, undo the panel side.
-      this.session.suspend()
+      // Left during the attach: the stream is already released, undo the recorder side.
+      this.session.detachMic()
       return false
     }
     return true

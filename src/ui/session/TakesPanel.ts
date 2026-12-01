@@ -90,6 +90,7 @@ export class TakesPanel {
   private startedAt = 0
   private chrono: ReturnType<typeof setInterval> | null = null
   private playing: { n: number; handle: { stop(): void } } | null = null
+  private onChange: () => void = () => undefined
 
   constructor(deps: TakesPanelDeps) {
     this.deps = { download: downloadWav, now: () => performance.now(), ...deps }
@@ -150,6 +151,16 @@ export class TakesPanel {
     return this.state
   }
 
+  /** True while takes exist or a recording runs: leaving the page would lose them. */
+  get hasUnsavedWork(): boolean {
+    return this.state.takes.length > 0 || this.deps.recorder.isRecording
+  }
+
+  /** Called after each change of the list or of the recording state. */
+  setOnChange(onChange: () => void): void {
+    this.onChange = onChange
+  }
+
   toggleRecord(): void {
     if (this.deps.recorder.isRecording) {
       this.finish(this.deps.recorder.stop())
@@ -170,6 +181,8 @@ export class TakesPanel {
 
   setMicReady(ready: boolean): void {
     this.micReady = ready
+    // A successful attach means the worklet loaded this time.
+    if (ready) this.workletFailed = false
     if (!ready && this.deps.recorder.isRecording) this.finish(this.deps.recorder.stop())
     this.render()
   }
@@ -325,5 +338,6 @@ export class TakesPanel {
     this.status.hidden = this.status.textContent === ''
     if (this.state.takes.length > 0) this.empty.remove()
     else if (!this.empty.isConnected) this.list.before(this.empty)
+    this.onChange()
   }
 }

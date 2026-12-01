@@ -74,6 +74,9 @@ export class SessionView {
   private readonly tabs: ReadonlyMap<MobilePanel, HTMLButtonElement>
   private stopFeed: (() => void) | null = null
   private entering = 0
+  /** Plays the reference tone while the mic is closed, created on first use. */
+  private fallbackCtx: AudioContext | null = null
+  private guardingUnload = false
 
   constructor(deps: SessionViewDeps) {
     const ports = deps.ports ?? {}
@@ -88,8 +91,10 @@ export class SessionView {
       canvas,
     })
     this.phrasePanel = new PhrasePanel()
-    this.refPanel = new RefPanel(this.session, ports.tone ?? new TonePlayer(), () =>
-      this.engine.getContext()
+    this.refPanel = new RefPanel(
+      this.session,
+      ports.tone ?? new TonePlayer(),
+      () => this.engine.getContext() ?? (this.fallbackCtx ??= new AudioContext())
     )
     this.takesPanel = new TakesPanel({
       session: this.session,
@@ -97,6 +102,7 @@ export class SessionView {
       playback: ports.playback ?? enginePlayback(this.engine),
       onBeforeRecord: () => this.refPanel.stopTone(),
     })
+    this.takesPanel.setOnChange(() => this.guardUnload())
     this.drawer = new LaboDrawer(this.engine, this.session, ports.laboFactory)
 
     this.phrasePanel.element.dataset.panelId = 'phrase'
@@ -163,14 +169,18 @@ export class SessionView {
 
   suspend(): void {
     this.takesPanel.stopAll()
-    // The engine context closes behind the session: Record waits for the next stream.
-    this.takesPanel.setMicReady(false)
-    this.recorder.detach()
+    this.detachMic()
     this.refPanel.stopTone()
     this.session.setState({ laboOpen: false })
     document.removeEventListener('keydown', this.onKey)
     this.stopFeed?.()
     this.stopFeed = null
+  }
+
+  /** The engine context closes behind the session: Record waits for the next stream. */
+  detachMic(): void {
+    this.takesPanel.setMicReady(false)
+    this.recorder.detach()
   }
 
   micLost(): void {
@@ -191,6 +201,20 @@ export class SessionView {
     else if (action === 'next') this.phrasePanel.next()
     else if (action === 'prev') this.phrasePanel.prev()
     else this.session.setState({ laboOpen: false })
+  }
+
+  /** Asks before a reload or a tab close would lose the takes (they live in memory only). */
+  private guardUnload(): void {
+    const guard = this.takesPanel.hasUnsavedWork
+    if (guard === this.guardingUnload) return
+    this.guardingUnload = guard
+    if (guard) window.addEventListener('beforeunload', this.onBeforeUnload)
+    else window.removeEventListener('beforeunload', this.onBeforeUnload)
+  }
+
+  private readonly onBeforeUnload = (e: BeforeUnloadEvent): void => {
+    e.preventDefault()
+    e.returnValue = ''
   }
 
   private makeTab(id: MobilePanel, label: StringKey): HTMLButtonElement {
@@ -215,6 +239,8 @@ export class SessionView {
   /** Staggered entrance: the class goes once every rendered element has risen. */
   private onAnimation(e: AnimationEvent, delta: 1 | -1): void {
     if (e.animationName !== ENTER_ANIMATION) return
+    // A cancel queued from an earlier entrance must not end this one early.
+    if (delta < 0 && this.entering <= 0) return
     this.entering += delta
     if (delta < 0 && this.entering <= 0) this.element.classList.remove(ENTER_CLASS)
   }

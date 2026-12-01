@@ -152,6 +152,52 @@ describe('Stage', () => {
     expect(stage.element.textContent).toContain('Micro ouvert, rien ne quitte cet appareil')
   })
 
+  it('keeps the gate as is when the mic state does not change', () => {
+    const button = stage.element.querySelector('button')
+    stage.setMic('idle', null)
+    expect(stage.element.querySelector('button')).toBe(button)
+    const error = micError('permission-denied')
+    stage.setMic('error', error)
+    const retry = stage.element.querySelector('button')
+    stage.setMic('error', error)
+    expect(stage.element.querySelector('button')).toBe(retry)
+  })
+
+  describe('focus after a request from the gate', () => {
+    let wrapper: HTMLElement
+    const gateButton = (): HTMLButtonElement => stage.element.querySelector('.stage__gate button')!
+
+    beforeEach(() => {
+      wrapper = document.createElement('div')
+      wrapper.className = 'session'
+      wrapper.tabIndex = -1
+      wrapper.append(stage.element)
+      document.body.append(wrapper)
+    })
+
+    afterEach(() => document.body.replaceChildren())
+
+    it('moves to the retry button on error, then to the session once granted', () => {
+      gateButton().focus()
+      stage.setMic('requesting', null)
+      stage.setMic('error', micError('permission-denied'))
+      expect(document.activeElement).toBe(gateButton())
+      expect(gateButton().textContent).toBe(t('gate.retry'))
+      stage.setMic('requesting', null)
+      stage.setMic('granted', null)
+      expect(document.activeElement).toBe(wrapper)
+    })
+
+    it('leaves focus alone when it was elsewhere', () => {
+      const other = document.createElement('button')
+      document.body.append(other)
+      other.focus()
+      stage.setMic('requesting', null)
+      stage.setMic('granted', null)
+      expect(document.activeElement).toBe(other)
+    })
+  })
+
   it('volume label follows the meter', () => {
     stage.setMic('granted', null)
     stage.pushSample({ t: 1, hz: null, vol: 0.9 })

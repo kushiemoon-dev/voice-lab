@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import type { MockInstance } from 'vitest'
 import { setLang } from '../../../i18n/strings'
 import { micError } from '../../../lib/errors'
 import type { AudioEngine } from '../../../audio/AudioEngine'
@@ -43,6 +44,7 @@ describe('SessionView', () => {
   let mobile: boolean
   let mqlListeners: Set<(e: { matches: boolean }) => void>
   let view: SessionView
+  let addListener: MockInstance<typeof window.addEventListener>
 
   const setMobile = (matches: boolean): void => {
     mobile = matches
@@ -76,6 +78,7 @@ describe('SessionView', () => {
   }
 
   beforeEach(async () => {
+    addListener = vi.spyOn(window, 'addEventListener')
     setLang('fr')
     frameCbs = new Set()
     ctx = { sampleRate: 1000 } as AudioContext
@@ -128,6 +131,11 @@ describe('SessionView', () => {
   })
 
   afterEach(() => {
+    // Views are never torn down in the app; drop their page listeners between tests.
+    for (const [type, fn] of addListener.mock.calls) {
+      if (type === 'beforeunload') window.removeEventListener(type, fn)
+    }
+    addListener.mockRestore()
     view.suspend()
     document.body.replaceChildren()
     vi.unstubAllGlobals()
@@ -283,8 +291,68 @@ describe('SessionView', () => {
     expect(text()).toContain('Prise 1')
     expect(view.session.getState().recording).toBe(false)
     expect(view.element.querySelector<HTMLButtonElement>('.takes__rec')!.disabled).toBe(true)
+    expect(view.element.querySelector<HTMLButtonElement>('.takes-fab')!.disabled).toBe(true)
     const alert = view.element.querySelector('.stage [role="alert"]')
     expect(alert?.textContent).toBe(micError('no-device').message)
+  })
+
+  it('crossing 760px while recording keeps the same nodes and the take running', () => {
+    const takes = view.element.querySelector('[data-panel-id="takes"]')
+    const fab = view.element.querySelector<HTMLButtonElement>('.takes-fab')!
+    press('r')
+    setMobile(true)
+    expect(view.session.getState().recording).toBe(true)
+    expect(view.element.querySelector('[data-panel-id="takes"]')).toBe(takes)
+    expect(view.element.querySelector('.takes-fab')).toBe(fab)
+    expect(fab.classList.contains('is-live')).toBe(true)
+    expect(fab.textContent).toMatch(/^\d+:\d\d$/)
+    setMobile(false)
+    expect(view.session.getState().recording).toBe(true)
+  })
+
+  it('asks before leaving the page while takes exist or a recording runs', () => {
+    const leave = (): boolean => {
+      const e = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(e)
+      return e.defaultPrevented
+    }
+    expect(leave()).toBe(false)
+    press('r')
+    expect(leave()).toBe(true)
+    pushRec(new Float32Array(500).fill(0.2))
+    press('r')
+    expect(leave()).toBe(true)
+    view.element
+      .querySelector<HTMLButtonElement>('button[aria-label="Effacer la prise 1"]')!
+      .click()
+    expect(leave()).toBe(false)
+  })
+
+  it('plays the reference on one fallback context when the mic is off', () => {
+    ctx = null
+    const made: object[] = []
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          made.push(this)
+        }
+      }
+    )
+    button('Écouter').click()
+    button('Arrêter').click()
+    button('Écouter').click()
+    expect(made).toHaveLength(1)
+    expect(tone.play).toHaveBeenNthCalledWith(1, 220, made[0])
+    expect(tone.play).toHaveBeenNthCalledWith(2, 220, made[0])
+  })
+
+  it('makes the rest of the session inert while the lab is open', () => {
+    const others = Array.from(view.element.children).filter((k) => !k.classList.contains('labo'))
+    view.session.setState({ laboOpen: true })
+    for (const k of others) expect(k.hasAttribute('inert'), k.className).toBe(true)
+    view.session.setState({ laboOpen: false })
+    for (const k of others) expect(k.hasAttribute('inert'), k.className).toBe(false)
   })
 
   it('no keyboard handling after suspend', () => {
@@ -310,6 +378,25 @@ describe('SessionView', () => {
     panel.dispatchEvent(
       new AnimationEvent('animationcancel', { animationName: 'session-rise', bubbles: true })
     )
+    expect(view.element.classList.contains('session--enter')).toBe(false)
+  })
+
+  it('a stray cancel before any start does not end the entrance early', () => {
+    view.suspend()
+    view.resume(true)
+    const stage = view.element.querySelector('.stage')!
+    const panel = view.element.querySelector('[data-panel-id="phrase"]')!
+    const fire = (target: Element, type: string): void => {
+      target.dispatchEvent(
+        new AnimationEvent(type, { animationName: 'session-rise', bubbles: true })
+      )
+    }
+    fire(panel, 'animationcancel')
+    fire(stage, 'animationstart')
+    fire(panel, 'animationstart')
+    fire(stage, 'animationend')
+    expect(view.element.classList.contains('session--enter')).toBe(true)
+    fire(panel, 'animationend')
     expect(view.element.classList.contains('session--enter')).toBe(false)
   })
 

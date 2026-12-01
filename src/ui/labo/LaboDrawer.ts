@@ -43,6 +43,12 @@ const defaultFactory: LaboViewFactory = (id, engine) => new VIEWS[id](engine)
 
 const TITLE_ID = 'labo-title'
 
+// happy-dom and older engines may not reflect `inert`; keep property and attribute in step.
+const setInert = (target: HTMLElement, inert: boolean): void => {
+  target.inert = inert
+  target.toggleAttribute('inert', inert)
+}
+
 export class LaboDrawer {
   readonly element: HTMLElement
   private readonly closeBtn: HTMLButtonElement
@@ -80,7 +86,7 @@ export class LaboDrawer {
     )
 
     this.syncChips()
-    this.setInert(true)
+    setInert(this.element, true)
     this.unsubscribe = this.session.subscribe((s) => this.apply(s.laboOpen))
     this.apply(this.session.getState().laboOpen)
   }
@@ -104,7 +110,11 @@ export class LaboDrawer {
     if (laboOpen === this.open) return
     this.open = laboOpen
     this.element.classList.toggle('labo--open', laboOpen)
-    this.setInert(!laboOpen)
+    setInert(this.element, !laboOpen)
+    // The drawer overlays the session: the rest of it stays out of reach while open.
+    for (const sibling of this.element.parentElement?.children ?? []) {
+      if (sibling !== this.element) setInert(sibling as HTMLElement, laboOpen)
+    }
     if (laboOpen) {
       this.mountView()
       this.closeBtn.focus()
@@ -141,11 +151,5 @@ export class LaboDrawer {
     for (const [id, btn] of this.chipBtns) {
       btn.setAttribute('aria-pressed', String(id === this.current))
     }
-  }
-
-  // happy-dom and older engines may not reflect `inert`; keep property and attribute in step.
-  private setInert(inert: boolean): void {
-    this.element.inert = inert
-    this.element.toggleAttribute('inert', inert)
   }
 }

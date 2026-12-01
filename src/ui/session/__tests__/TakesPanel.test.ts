@@ -246,6 +246,29 @@ describe('TakesPanel', () => {
     expect(alert()).toBe(t('takes.workletError'))
   })
 
+  it('a later successful attach clears the worklet error', () => {
+    panel.showWorkletError()
+    panel.setMicReady(true)
+    expect(recordBtn.disabled).toBe(false)
+    expect(panel.fab.disabled).toBe(false)
+    expect(alert()).toBeNull()
+  })
+
+  it('reports whether takes exist or a recording runs', () => {
+    const onChange = vi.fn<() => void>()
+    panel.setOnChange(onChange)
+    expect(panel.hasUnsavedWork).toBe(false)
+    panel.setMicReady(true)
+    panel.toggleRecord()
+    expect(panel.hasUnsavedWork).toBe(true)
+    push(500)
+    panel.toggleRecord()
+    expect(panel.hasUnsavedWork).toBe(true)
+    byName('Effacer la prise 1')!.click()
+    expect(panel.hasUnsavedWork).toBe(false)
+    expect(onChange).toHaveBeenCalled()
+  })
+
   it('delete moves focus', () => {
     panel.setMicReady(true)
     record(1000)

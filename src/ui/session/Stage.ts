@@ -30,6 +30,9 @@ const volLevelKey = (vol: number): StringKey => {
   return 'volume.level.veryloud'
 }
 
+const focusIsLost = (): boolean =>
+  document.activeElement === null || document.activeElement === document.body
+
 /** The live graph area: canvas, readout, mic line, or the mic gate in their place. */
 export class Stage {
   readonly element: HTMLElement
@@ -45,6 +48,9 @@ export class Stage {
   private readonly cleanups: Array<() => void> = []
   private lastT = 0
   private lastStatus: ZoneStatus | null = null
+  private mic: { status: MicStatus; error: MicError | null } | null = null
+  /** Set while a request started from the gate is pending, so focus lands after it. */
+  private focusAfterRequest = false
 
   constructor(deps: StageDeps) {
     this.session = deps.session
@@ -82,10 +88,17 @@ export class Stage {
   }
 
   setMic(status: MicStatus, error: MicError | null): void {
+    if (this.mic?.status === status && this.mic.error === error) return
+    this.mic = { status, error }
     const granted = status === 'granted'
+    const hadFocus = this.gate.contains(document.activeElement) || this.focusAfterRequest
     this.graph.hidden = !granted
     this.gate.hidden = granted
     this.gate.replaceChildren(...(granted ? [] : this.gateContent(status, error)))
+    this.focusAfterRequest = hadFocus && status === 'requesting'
+    if (!hadFocus || status === 'requesting' || !focusIsLost()) return
+    if (granted) this.element.closest<HTMLElement>('.session')?.focus()
+    else this.gate.querySelector('button')?.focus()
   }
 
   pushSample(s: VoiceSample): void {
