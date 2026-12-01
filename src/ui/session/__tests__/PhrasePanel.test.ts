@@ -97,9 +97,14 @@ describe('PhrasePanel', () => {
     p.pushPitch(200)
     now = 1001
     p.pushPitch(283) // about 6 st
-    expect(p.element.textContent).toMatch(/6 st, mélodieuse/)
-    expect(p.element.textContent).toContain(t('intonation.rangeLabel'))
+    const range = (): string => p.element.querySelector('.phrase-panel__range')!.textContent ?? ''
+    expect(range()).toBe("Étendue d'intonation : 6 st, mélodieuse")
     expect(p.element.textContent).toContain(t('intonation.context'))
+    setLang('en')
+    now = 2002
+    p.pushPitch(283)
+    expect(range()).toBe('Intonation range: 6 st, melodic')
+    setLang('fr')
     p.next()
     expect(p.element.textContent).toContain(t('intonation.waiting'))
     p.destroy()

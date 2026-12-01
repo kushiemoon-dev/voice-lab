@@ -67,7 +67,7 @@ describe('LaboDrawer', () => {
     expect(id).toBeTruthy()
     const title = drawer.element.querySelector(`#${id}`)
     expect(title?.tagName).toBe('H2')
-    expect(title?.textContent).toBe("Laboratoire d'analyse acoustique")
+    expect(title?.textContent).toBe('Labo')
   })
 
   it('closed drawer is inert and mounts nothing', () => {

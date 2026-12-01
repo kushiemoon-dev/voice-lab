@@ -4,8 +4,7 @@ import { MedianSmoother } from '../../audio/pitch/pitchSmoothing'
 import { PitchStatsAccumulator } from '../../analysis/pitchStats'
 import type { AudioEngine } from '../../audio/AudioEngine'
 import { t } from '../../i18n/strings'
-
-const EMPTY = '-'
+import { showValue } from '../components/valueText'
 
 export class StatsView {
   private readonly root: HTMLElement
@@ -27,12 +26,15 @@ export class StatsView {
     const makeCard = (label: string, valueEl: HTMLElement): HTMLElement =>
       el('div', { class: 'labo-stat' }, el('div', { class: 'labo-stat__label' }, label), valueEl)
 
-    this.valMin = el('div', { class: 'labo-stat__value' }, EMPTY)
-    this.valMax = el('div', { class: 'labo-stat__value' }, EMPTY)
-    this.valMean = el('div', { class: 'labo-stat__value' }, EMPTY)
-    this.valRange = el('div', { class: 'labo-stat__value' }, EMPTY)
-    this.valDominant = el('div', { class: 'labo-stat__value' }, EMPTY)
+    this.valMin = el('div', { class: 'labo-stat__value' })
+    this.valMax = el('div', { class: 'labo-stat__value' })
+    this.valMean = el('div', { class: 'labo-stat__value' })
+    this.valRange = el('div', { class: 'labo-stat__value' })
+    this.valDominant = el('div', { class: 'labo-stat__value' })
     this.valCount = el('div', { class: 'labo-stat__value' }, '0')
+    for (const v of [this.valMin, this.valMax, this.valMean, this.valRange, this.valDominant]) {
+      showValue(v, null)
+    }
 
     const grid = el(
       'div',
@@ -64,11 +66,12 @@ export class StatsView {
 
   private renderStats(): void {
     const s = this.accumulator.getStats()
-    this.valMin.textContent = s.minHz !== null ? `${s.minHz} Hz` : EMPTY
-    this.valMax.textContent = s.maxHz !== null ? `${s.maxHz} Hz` : EMPTY
-    this.valMean.textContent = s.meanHz !== null ? `${s.meanHz} Hz` : EMPTY
-    this.valRange.textContent = s.rangeHz !== null ? `${s.rangeHz} Hz` : EMPTY
-    this.valDominant.textContent = s.dominantRange ?? EMPTY
+    const hz = (v: number | null): string | null => (v !== null ? `${v} Hz` : null)
+    showValue(this.valMin, hz(s.minHz))
+    showValue(this.valMax, hz(s.maxHz))
+    showValue(this.valMean, hz(s.meanHz))
+    showValue(this.valRange, hz(s.rangeHz))
+    showValue(this.valDominant, s.dominantRange)
     this.valCount.textContent = `${s.count}`
   }
 

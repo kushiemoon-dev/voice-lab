@@ -86,7 +86,7 @@ const en = {
   'mobile.tab.takes': 'Takes',
 
   // Labo view
-  'labo.title': 'Acoustic analysis lab',
+  'labo.title': 'Lab',
   'labo.close': 'Close',
   'labo.intro': 'Advanced analysis. Your session keeps running behind, the mic stays on.',
   'labo.tab.spectrum': 'Spectrum',
@@ -166,9 +166,11 @@ const en = {
 
   // Accessibility
   'a11y.skipToContent': 'Skip to content',
+  'a11y.noValue': 'No value',
 
   // Intonation
   'intonation.rangeLabel': 'Intonation range',
+  'intonation.rangeSep': ': ',
   'intonation.semitones': 'st',
   'intonation.flat': 'fairly flat',
   'intonation.melodic': 'melodic',
@@ -284,7 +286,7 @@ const fr: Record<keyof typeof en, string> = {
   'mobile.tab.takes': 'Prises',
 
   // Labo view
-  'labo.title': "Laboratoire d'analyse acoustique",
+  'labo.title': 'Labo',
   'labo.close': 'Fermer',
   'labo.intro': 'Les analyses avancées. La séance continue derrière, le micro reste ouvert.',
   'labo.tab.spectrum': 'Spectre',
@@ -364,9 +366,11 @@ const fr: Record<keyof typeof en, string> = {
 
   // Accessibility
   'a11y.skipToContent': 'Aller au contenu',
+  'a11y.noValue': 'Aucune valeur',
 
   // Intonation
   'intonation.rangeLabel': "Étendue d'intonation",
+  'intonation.rangeSep': ' : ',
   'intonation.semitones': 'st',
   'intonation.flat': 'plutôt plate',
   'intonation.melodic': 'mélodieuse',
@@ -441,7 +445,7 @@ export function t(key: StringKey): string {
 /** Replaces each `{name}` with its value; a placeholder without a value is left as is. */
 export function tf(key: StringKey, vars: Record<string, string | number>): string {
   return t(key).replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-    vars[name] === undefined ? placeholder : String(vars[name])
+    Object.hasOwn(vars, name) ? String(vars[name]) : placeholder
   )
 }
 

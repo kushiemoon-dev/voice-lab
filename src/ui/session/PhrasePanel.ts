@@ -90,9 +90,7 @@ export class PhrasePanel {
   }
 
   destroy(): void {
-    if (this.swapTimer === null) return
-    clearTimeout(this.swapTimer)
-    this.swapTimer = null
+    this.clearSwapTimer()
   }
 
   private button(label: string, onClick: () => void): HTMLButtonElement {
@@ -126,8 +124,14 @@ export class PhrasePanel {
     if (animate) this.swap()
   }
 
+  private clearSwapTimer(): void {
+    if (this.swapTimer === null) return
+    clearTimeout(this.swapTimer)
+    this.swapTimer = null
+  }
+
   private swap(): void {
-    this.destroy()
+    this.clearSwapTimer()
     this.text.classList.remove('phrase--swap')
     // Force a reflow so the fade restarts on quick successive changes.
     void this.text.offsetWidth
@@ -151,7 +155,7 @@ export class PhrasePanel {
       el(
         'p',
         { class: 'phrase-panel__range' },
-        el('span', {}, t('intonation.rangeLabel')),
+        el('span', {}, t('intonation.rangeLabel'), t('intonation.rangeSep')),
         el('b', {}, `${st} ${t('intonation.semitones')}, ${kind}`)
       ),
       el('p', { class: 'phrase-panel__context' }, t('intonation.context'))

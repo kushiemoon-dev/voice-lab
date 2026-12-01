@@ -6,7 +6,7 @@ afterEach(() => {
 })
 
 const keys = Object.keys(catalogFor('en')) as StringKey[]
-const SYMBOLS = /[←-⇿⏩-⏺■-◿⚠\u{1F300}-\u{1FAFF}]/u
+const SYMBOLS = /[×←-⇿⏩-⏺■-◿⚠✀-➿⬇\u{1F300}-\u{1FAFF}]/u
 const DASH_PUNCT = /\u2014| \u2013 | - /
 
 describe('strings catalog', () => {
@@ -45,6 +45,19 @@ describe('strings catalog', () => {
       'Ta zone cible va de 196 à 247 Hz. Clique dans le graphe pour la déplacer.'
     )
     expect(tf('phrase.counter', { n: 1 })).toBe('1 sur {total}')
+  })
+
+  it('tf only reads the values it was given, never inherited ones', () => {
+    setLang('fr')
+    const vars = Object.assign(Object.create({ total: 9 }) as Record<string, number>, { n: 1 })
+    expect(tf('phrase.counter', vars)).toBe('1 sur {total}')
+  })
+
+  it('the lab keeps the short prototype title', () => {
+    setLang('fr')
+    expect(t('labo.title')).toBe('Labo')
+    setLang('en')
+    expect(t('labo.title')).toBe('Lab')
   })
 
   it('pinned copy', () => {

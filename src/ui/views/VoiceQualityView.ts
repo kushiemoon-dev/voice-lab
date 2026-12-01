@@ -4,6 +4,7 @@ import { PitchyEstimator } from '../../audio/pitch/pitchyEstimator'
 import { MedianSmoother } from '../../audio/pitch/pitchSmoothing'
 import { computeVoiceQuality, type VoiceQualityMetrics } from '../../analysis/voiceQuality'
 import { t } from '../../i18n/strings'
+import { showValue } from '../components/valueText'
 
 type QualityLevel = 'good' | 'warning' | 'bad'
 
@@ -18,8 +19,6 @@ function shimmerLevel(v: number): QualityLevel {
 function hnrLevel(v: number): QualityLevel {
   return v > 15 ? 'good' : v > 7 ? 'warning' : 'bad'
 }
-
-const EMPTY = '-'
 
 // Résout la clé t() à l'appel (pas à l'import), reflète la langue courante
 function levelKey(
@@ -86,12 +85,13 @@ export class VoiceQualityView {
   private intervalId: ReturnType<typeof setInterval> | null = null
 
   constructor(private readonly engine: AudioEngine) {
-    this.jitterValueEl = el('span', { class: 'labo-stat__value' }, EMPTY)
+    this.jitterValueEl = el('span', { class: 'labo-stat__value' })
     this.jitterBadgeEl = el('span', { class: 'labo-stat__badge' }, '')
-    this.shimmerValueEl = el('span', { class: 'labo-stat__value' }, EMPTY)
+    this.shimmerValueEl = el('span', { class: 'labo-stat__value' })
     this.shimmerBadgeEl = el('span', { class: 'labo-stat__badge' }, '')
-    this.hnrValueEl = el('span', { class: 'labo-stat__value' }, EMPTY)
+    this.hnrValueEl = el('span', { class: 'labo-stat__value' })
     this.hnrBadgeEl = el('span', { class: 'labo-stat__badge' }, '')
+    for (const v of [this.jitterValueEl, this.shimmerValueEl, this.hnrValueEl]) showValue(v, null)
     this.interpretationEl = el(
       'p',
       { class: 'labo-view__info', 'aria-live': 'polite' },
@@ -159,9 +159,9 @@ export class VoiceQualityView {
 
   private updateDisplay(m: VoiceQualityMetrics): void {
     if (!m.valid) {
-      this.jitterValueEl.textContent = EMPTY
-      this.shimmerValueEl.textContent = EMPTY
-      this.hnrValueEl.textContent = EMPTY
+      showValue(this.jitterValueEl, null)
+      showValue(this.shimmerValueEl, null)
+      showValue(this.hnrValueEl, null)
       this.jitterBadgeEl.textContent = ''
       this.shimmerBadgeEl.textContent = ''
       this.hnrBadgeEl.textContent = ''
