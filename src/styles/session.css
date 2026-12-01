@@ -1,0 +1,160 @@
+/* Session stage: live graph, readout, mic line and mic gate */
+
+.stage {
+  position: relative;
+  min-height: 0;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stage__graph {
+  position: absolute;
+  inset: 0;
+}
+
+.stage__graph[hidden],
+.stage__gate[hidden] {
+  display: none;
+}
+
+.stage__canvas {
+  width: 100%;
+  height: 100%;
+  cursor: ns-resize;
+}
+
+.readout {
+  position: absolute;
+  top: 18px;
+  right: 26px;
+  text-align: right;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.readout__hz {
+  font: 700 clamp(3.2rem, 5.6vw, 5.2rem) / 0.9 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.3s var(--ease);
+}
+
+.readout__hz small {
+  font: 400 1rem var(--body);
+  color: var(--muted);
+  margin-left: 5px;
+  letter-spacing: 0;
+}
+
+.readout--silent .readout__hz {
+  opacity: 0.3;
+}
+
+.readout__status {
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.readout__status b {
+  color: var(--ink);
+}
+
+.readout--in .readout__status b {
+  color: var(--voice-in);
+}
+
+.stage__mic {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  right: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.stage__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--voice-in);
+  flex: none;
+}
+
+.stage__mic .meter {
+  width: 96px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.stage__mic .meter__fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.stage__vol-label {
+  font-variant-numeric: tabular-nums;
+}
+
+.stage__gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink);
+}
+
+.stage__gate-title {
+  font: 600 clamp(1.4rem, 2.4vw, 2rem) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.stage__gate-text {
+  color: var(--muted);
+  max-width: 42ch;
+}
+
+.stage__gate-text[role='alert'] {
+  color: var(--ink);
+}
+
+.stage__gate-btn {
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--solid);
+  color: var(--solid-ink);
+  font: 700 1rem var(--body);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+
+.stage__gate-btn:hover {
+  transform: scale(1.02);
+}
+
+.stage__gate-btn:focus-visible {
+  outline: 3px solid var(--tone);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readout__hz,
+  .stage__gate-btn {
+    transition: none;
+  }
+}
