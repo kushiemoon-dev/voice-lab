@@ -53,9 +53,10 @@ export class App {
     const next = (): Promise<boolean> => this.requestMic()
     const run = this.pending === null ? next() : this.pending.then(next, next)
     this.pending = run
-    void run.finally(() => {
+    const clear = (): void => {
       if (this.pending === run) this.pending = null
-    })
+    }
+    run.then(clear, clear)
     return run
   }
 
